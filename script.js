@@ -409,4 +409,150 @@ setInterval(() => {
   }
 }, 60 * 1000);  
 
+/* =====================================
+   WEBSITE BUILD ANIMATION
+===================================== */
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+  // Jalankan hanya sekali dalam satu sesi
+ 
+  const wait = (ms) =>
+    new Promise(resolve => setTimeout(resolve, ms));
+
+  // Buat kursor animasi
+  const cursor = document.createElement("div");
+  cursor.className = "build-cursor";
+  document.body.appendChild(cursor);
+
+  function moveCursor(element) {
+    const rect = element.getBoundingClientRect();
+
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+
+    cursor.animate(
+      [
+        {
+          left: cursor.style.left || "50%",
+          top: cursor.style.top || "50%"
+        },
+        {
+          left: `${x}px`,
+          top: `${y}px`
+        }
+      ],
+      {
+        duration: 450,
+        fill: "forwards",
+        easing: "ease-in-out"
+      }
+    );
+
+    cursor.style.left = `${x}px`;
+    cursor.style.top = `${y}px`;
+  }
+
+  // Ambil seluruh bagian website
+  const sections = [...document.querySelectorAll("section")];
+
+  const selectors = [
+    "h1", "h2", "h3",
+    "p", "img",
+    "a", "button",
+    "li",
+    ".project-card",
+    ".weather-card",
+    ".terminal",
+    ".tech-item"
+  ].join(",");
+
+  // Siapkan elemen untuk dianimasikan
+  const allItems = [];
+
+  sections.forEach(section => {
+    let items = [...section.querySelectorAll(selectors)];
+
+    // Hindari animasi ganda pada elemen bersarang
+    items = items.filter(item =>
+      !items.some(other =>
+        other !== item && other.contains(item)
+      )
+    );
+
+    if (!items.length) items = [section];
+
+    items.forEach(item => {
+      item.classList.add("build-item");
+      allItems.push(item);
+    });
+  });
+
+  // Mulai dari bagian paling atas
+  window.scrollTo(0, 0);
+
+  await wait(700);
+  cursor.classList.add("active");
+
+  // Bangun website sambil melakukan auto-scroll
+  for (const item of allItems) {
+
+    const rect = item.getBoundingClientRect();
+
+    // Scroll mengikuti elemen yang sedang dibangun
+    if (
+      rect.bottom > window.innerHeight * 0.8 ||
+      rect.top < 0
+    ) {
+      const targetY =
+        window.scrollY +
+        rect.top -
+        window.innerHeight * 0.35;
+
+      window.scrollTo({
+        top: Math.max(0, targetY),
+        behavior: "smooth"
+      });
+
+      await wait(450);
+    }
+
+    // Gerakkan kursor ke elemen
+    moveCursor(item);
+
+    await wait(180);
+
+    // Tampilkan elemen
+    item.classList.add("built");
+
+    await wait(130);
+  }
+
+  // Scroll sampai bagian paling bawah
+  window.scrollTo({
+    top: document.documentElement.scrollHeight,
+    behavior: "smooth"
+  });
+
+  await wait(1000);
+
+  // Tunggu 5 detik
+  await wait(5000);
+
+  // Kembali ke bagian paling atas
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+  await wait(1200);
+
+  // Selesaikan animasi
+  cursor.classList.remove("active");
+
+  await wait(400);
+
+  cursor.remove();
+
+});
 
