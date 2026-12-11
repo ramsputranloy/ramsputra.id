@@ -556,3 +556,270 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 });
 
+/* =========================================
+   INTERACTIVE TECH STACK PLAYGROUND
+========================================= */
+
+(function initTechLab() {
+  const cards = [...document.querySelectorAll(".tech-card[data-tech]")];
+  const titleEl = document.getElementById("techLabTitle");
+  const badgeEl = document.getElementById("techLabBadge");
+  const stageEl = document.getElementById("techLabStage");
+
+  if (!cards.length || !stageEl) return;
+
+  let activeTech = "python";
+  let jsClicks = 0;
+  let jsColor = "#9cff85";
+  let htmlShowTags = true;
+  let cssState = { radius: 14, blur: 12, glow: 24 };
+
+  function renderPython() {
+    if (titleEl) titleEl.textContent = "PYTHON · MINI SANDBOX";
+    if (badgeEl) badgeEl.textContent = "SIMULATED RUNTIME";
+
+    stageEl.innerHTML = `
+      <div class="tech-lab-grid">
+        <pre class="tech-code-box">def introduce(visitor="Friend", fps=24):
+    base = "Manado, Indonesia"
+    roles = ["Web Dev", "Visual Design", "Camera Ops"]
+    frames = fps * 5
+    return f"Hi {visitor}! Built from {base} · {frames} frames @ {fps}fps"</pre>
+        <div class="tech-demo-box">
+          <div class="tech-demo-actions">
+            <input type="text" class="tech-lab-input" id="pyVisitorInput" placeholder="Nama kamu..." value="Rama" maxlength="24" aria-label="Visitor name">
+            <button type="button" class="tech-lab-btn" id="pyRunBtn">▶ Run Script</button>
+          </div>
+          <div class="tech-output-box" id="pyOutput">Click "▶ Run Script" to execute python snippet...</div>
+        </div>
+      </div>
+    `;
+
+    const input = document.getElementById("pyVisitorInput");
+    const runBtn = document.getElementById("pyRunBtn");
+    const out = document.getElementById("pyOutput");
+
+    function runPy() {
+      const name = (input.value || "Friend").trim();
+      const now = new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Makassar", hour: "2-digit", minute: "2-digit" });
+      out.textContent =
+        `$ python3 rama_profile.py\n` +
+        `> Hi ${name}! Built from Manado, Indonesia · 120 frames @ 24fps\n` +
+        `> Roles: Web Dev | Visual Design | Camera Ops (${now} WITA)`;
+    }
+
+    runBtn.addEventListener("click", runPy);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runPy();
+      }
+    });
+  }
+
+  function renderJavaScript() {
+    if (titleEl) titleEl.textContent = "JAVASCRIPT · DOM & STATE";
+    if (badgeEl) badgeEl.textContent = "LIVE EXECUTION";
+
+    const palette = ["#9cff85", "#80d8ff", "#ffd166", "#ff7b7b", "#c8a2ff", "#fffdf8"];
+
+    stageEl.innerHTML = `
+      <div class="tech-lab-grid">
+        <pre class="tech-code-box" id="jsCodeBox"></pre>
+        <div class="tech-demo-box">
+          <div class="tech-palette-row">
+            <div class="tech-swatch" id="jsSwatch"></div>
+            <div>
+              <strong id="jsHexLabel" style="font-family: 'Space Grotesk', sans-serif; font-size: 14px;"></strong>
+              <p style="font-size: 12px; color: var(--muted); margin: 2px 0 0;">Live state counter: <strong id="jsCountLabel"></strong></p>
+            </div>
+          </div>
+          <div class="tech-demo-actions">
+            <button type="button" class="tech-lab-btn" id="jsColorBtn">⚡ Random Accent</button>
+            <button type="button" class="tech-lab-btn is-ghost" id="jsCountBtn">+1 Click State</button>
+            <button type="button" class="tech-lab-btn is-ghost" id="jsCopyBtn">Copy Hex</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const codeBox = document.getElementById("jsCodeBox");
+    const swatch = document.getElementById("jsSwatch");
+    const hexLabel = document.getElementById("jsHexLabel");
+    const countLabel = document.getElementById("jsCountLabel");
+    const colorBtn = document.getElementById("jsColorBtn");
+    const countBtn = document.getElementById("jsCountBtn");
+    const copyBtn = document.getElementById("jsCopyBtn");
+
+    function syncJsView() {
+      swatch.style.background = jsColor;
+      swatch.style.boxShadow = `0 0 18px ${jsColor}66`;
+      hexLabel.textContent = jsColor;
+      hexLabel.style.color = jsColor;
+      countLabel.textContent = jsClicks;
+      codeBox.textContent =
+`const state = {
+  accent: "${jsColor}",
+  clicks: ${jsClicks}
+};
+
+button.addEventListener("click", () => {
+  swatch.style.background = state.accent;
+});`;
+    }
+
+    syncJsView();
+
+    colorBtn.addEventListener("click", () => {
+      const others = palette.filter((c) => c !== jsColor);
+      jsColor = others[Math.floor(Math.random() * others.length)];
+      syncJsView();
+    });
+
+    countBtn.addEventListener("click", () => {
+      jsClicks += 1;
+      syncJsView();
+    });
+
+    copyBtn.addEventListener("click", () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(jsColor).then(() => {
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => { copyBtn.textContent = "Copy Hex"; }, 1200);
+        }).catch(() => {});
+      }
+    });
+  }
+
+  function renderHtml() {
+    if (titleEl) titleEl.textContent = "HTML5 · SEMANTIC INSPECTOR";
+    if (badgeEl) badgeEl.textContent = "DOM STRUCTURE";
+
+    stageEl.innerHTML = `
+      <div class="tech-lab-grid">
+        <pre class="tech-code-box">&lt;article&gt;
+  &lt;header&gt;
+    &lt;h4&gt;Rama Putra&lt;/h4&gt;
+    &lt;time&gt;Manado · WITA&lt;/time&gt;
+  &lt;/header&gt;
+  &lt;p&gt;Clean semantic markup improves accessibility &amp; SEO.&lt;/p&gt;
+&lt;/article&gt;</pre>
+        <div class="tech-demo-box">
+          <div class="tech-html-preview ${htmlShowTags ? "show-tags" : ""}" id="htmlPreviewBox">
+            <article data-tag="article">
+              <header data-tag="header">
+                <h4 data-tag="h4" style="font-family: 'Space Grotesk', sans-serif; font-size: 14px;">Rama Putra</h4>
+                <time data-tag="time" style="font-size: 11px; color: var(--muted);">Manado · WITA</time>
+              </header>
+              <p data-tag="p" style="font-size: 12px; color: var(--muted); margin-top: 6px;">Clean semantic markup improves accessibility &amp; SEO.</p>
+            </article>
+          </div>
+          <div class="tech-demo-actions">
+            <button type="button" class="tech-lab-btn" id="htmlToggleBtn">
+              ${htmlShowTags ? "Hide Tag Outlines" : "Show Tag Outlines"}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const toggleBtn = document.getElementById("htmlToggleBtn");
+    const previewBox = document.getElementById("htmlPreviewBox");
+
+    toggleBtn.addEventListener("click", () => {
+      htmlShowTags = !htmlShowTags;
+      previewBox.classList.toggle("show-tags", htmlShowTags);
+      toggleBtn.textContent = htmlShowTags ? "Hide Tag Outlines" : "Show Tag Outlines";
+    });
+  }
+
+  function renderCss() {
+    if (titleEl) titleEl.textContent = "CSS3 · LIVE STYLE STUDIO";
+    if (badgeEl) badgeEl.textContent = "REAL-TIME";
+
+    stageEl.innerHTML = `
+      <div class="tech-lab-grid">
+        <pre class="tech-code-box" id="cssCodeBox"></pre>
+        <div class="tech-demo-box">
+          <div class="tech-css-preview" id="cssPreviewCard">
+            <strong>RSP. Glass Card</strong>
+            <span>Drag the sliders below to mutate live CSS</span>
+          </div>
+
+          <label class="tech-slider-row">
+            <header><span>border-radius</span><span id="cssRadiusVal">${cssState.radius}px</span></header>
+            <input type="range" id="cssRadiusRange" min="0" max="32" value="${cssState.radius}">
+          </label>
+
+          <label class="tech-slider-row">
+            <header><span>backdrop-filter blur</span><span id="cssBlurVal">${cssState.blur}px</span></header>
+            <input type="range" id="cssBlurRange" min="0" max="28" value="${cssState.blur}">
+          </label>
+
+          <label class="tech-slider-row">
+            <header><span>box-shadow glow</span><span id="cssGlowVal">${cssState.glow}px</span></header>
+            <input type="range" id="cssGlowRange" min="0" max="45" value="${cssState.glow}">
+          </label>
+        </div>
+      </div>
+    `;
+
+    const codeBox = document.getElementById("cssCodeBox");
+    const preview = document.getElementById("cssPreviewCard");
+    const rInput = document.getElementById("cssRadiusRange");
+    const bInput = document.getElementById("cssBlurRange");
+    const gInput = document.getElementById("cssGlowRange");
+    const rVal = document.getElementById("cssRadiusVal");
+    const bVal = document.getElementById("cssBlurVal");
+    const gVal = document.getElementById("cssGlowVal");
+
+    function syncCss() {
+      preview.style.borderRadius = `${cssState.radius}px`;
+      preview.style.backdropFilter = `blur(${cssState.blur}px)`;
+      preview.style.webkitBackdropFilter = `blur(${cssState.blur}px)`;
+      preview.style.boxShadow = `0 0 ${cssState.glow}px rgba(156, 255, 133, 0.28)`;
+
+      rVal.textContent = `${cssState.radius}px`;
+      bVal.textContent = `${cssState.blur}px`;
+      gVal.textContent = `${cssState.glow}px`;
+
+      codeBox.textContent =
+`.glass-card {
+  border-radius: ${cssState.radius}px;
+  backdrop-filter: blur(${cssState.blur}px);
+  box-shadow: 0 0 ${cssState.glow}px rgba(156, 255, 133, 0.28);
+}`;
+    }
+
+    syncCss();
+
+    rInput.addEventListener("input", () => { cssState.radius = Number(rInput.value); syncCss(); });
+    bInput.addEventListener("input", () => { cssState.blur = Number(bInput.value); syncCss(); });
+    gInput.addEventListener("input", () => { cssState.glow = Number(gInput.value); syncCss(); });
+  }
+
+  const renderers = {
+    python: renderPython,
+    javascript: renderJavaScript,
+    html: renderHtml,
+    css: renderCss
+  };
+
+  function selectTech(techKey) {
+    activeTech = renderers[techKey] ? techKey : "python";
+    cards.forEach((card) => {
+      const isMatch = card.dataset.tech === activeTech;
+      card.classList.toggle("is-active", isMatch);
+      card.setAttribute("aria-selected", isMatch ? "true" : "false");
+    });
+    renderers[activeTech]();
+  }
+
+  cards.forEach((card) => {
+    card.addEventListener("click", () => {
+      selectTech(card.dataset.tech);
+    });
+  });
+
+  selectTech(activeTech);
+})();

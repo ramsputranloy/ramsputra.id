@@ -375,33 +375,50 @@
       </p>
     </div>
 
-    <div class="tech-category reveal">
+   
+        <div class="tech-category reveal">
 
-      <p class="tech-category-label">01 / DEVELOPMENT</p>
+      <div class="tech-category-head">
+        <p class="tech-category-label">01 / DEVELOPMENT</p>
+        <span class="tech-category-hint">SELECT A CARD TO TEST LIVE</span>
+      </div>
 
-      <div class="tech-grid">
+      <div class="tech-grid" role="tablist" aria-label="Interactive tech stack">
 
-        <div class="tech-card">
+        <button type="button" class="tech-card is-active" data-tech="python" role="tab" aria-selected="true">
           <img src="Python.svg" alt="Python">
           <h3>Python</h3>
-        </div>
+          <span class="tech-card-tag">SCRIPT</span>
+        </button>
 
-        <div class="tech-card">
+        <button type="button" class="tech-card" data-tech="javascript" role="tab" aria-selected="false">
           <img src="javascript-1.svg" alt="JavaScript">
           <h3>JavaScript</h3>
-        </div>
+          <span class="tech-card-tag">INTERACTIVE</span>
+        </button>
 
-        <div class="tech-card">
+        <button type="button" class="tech-card" data-tech="html" role="tab" aria-selected="false">
           <img src="html-1.svg" alt="HTML5">
           <h3>HTML5</h3>
-        </div>
+          <span class="tech-card-tag">SEMANTIC</span>
+        </button>
 
-        <div class="tech-card">
+        <button type="button" class="tech-card" data-tech="css" role="tab" aria-selected="false">
           <img src="css-3.svg" alt="CSS3">
           <h3>CSS3</h3>
-        </div>
+          <span class="tech-card-tag">LIVE STYLE</span>
+        </button>
 
       </div>
+
+      <div class="tech-lab" id="techLab" role="tabpanel" aria-live="polite">
+        <div class="tech-lab-bar">
+          <span class="tech-lab-title" id="techLabTitle">PYTHON · MINI SANDBOX</span>
+          <span class="tech-lab-badge" id="techLabBadge">INTERACTIVE</span>
+        </div>
+        <div class="tech-lab-stage" id="techLabStage"></div>
+      </div>
+
     </div>
 
   </section>
