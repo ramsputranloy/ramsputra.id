@@ -1,0 +1,24 @@
+{
+  "name": "my-web---vscode",
+  "version": "1.0.0",
+  "description": "A personal portfolio website showcasing my work, \r experience, and interests in design, multimedia, \r and web development.",
+  "main": "script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ramsputranloy/ramsputra.id.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ramsputranloy/ramsputra.id/issues"
+  },
+  "homepage": "https://github.com/ramsputranloy/ramsputra.id#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

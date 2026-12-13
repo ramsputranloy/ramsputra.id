@@ -1,21 +1,21 @@
+// DEFAULT REVEAL
+document.addEventListener("DOMContentLoaded", () => {
+  if (document.body.classList.contains("build-starting")) return;
 
-// Reveal elements when they enter the viewport
+  if (document.body.classList.contains("building-website")) return;
 
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("visible");
-      observer.unobserve(entry.target);
-    }
+  document.querySelectorAll(".reveal").forEach(element => {
+    element.classList.add("visible");
+    element.style.transition = "none";
+    element.style.opacity = "1";
+    element.style.transform = "none";
   });
-}, {
-  threshold: 0.12
 });
-
-document.querySelectorAll(".reveal").forEach(element => {
-  observer.observe(element);
-});
-
+console.log(
+  "Reveal tersembunyi:",
+  [...document.querySelectorAll(".reveal")]
+    .filter(el => getComputedStyle(el).opacity === "0").length
+);
 
 // Mobile navigation
 
@@ -62,6 +62,7 @@ if (terminalForm && terminalInput && terminalOutput && terminalBody) {
       "projects    Explore my projects",
       "experience  View my experience",
       "contact     Contact information",
+      "fastfetch   Display system information",
       "socials     Find me online",
       "date        Current date",
       "clear       Clear terminal",
@@ -111,6 +112,23 @@ if (terminalForm && terminalInput && terminalOutput && terminalBody) {
     whoami: () =>
       "A creative mind exploring design, multimedia, and technology.",
 
+    fastfetch: () => {
+  const info = [
+    "rama@putra",
+    "------------------------",
+    `OS:              ${navigator.platform || "Unknown"}`,
+    `Browser:         ${navigator.userAgent.match(/Chrome|Firefox|Safari|Edge/i)?.[0] || "Unknown"}`,
+    `Language:        ${navigator.language}`,
+    `Resolution:      ${screen.width}x${screen.height}`,
+    `Viewport:        ${window.innerWidth}x${window.innerHeight}`,
+    `CPU Cores:       ${navigator.hardwareConcurrency || "Unknown"}`,
+    `Memory:          ${navigator.deviceMemory ? navigator.deviceMemory + " GB" : "Unknown"}`,
+    "Status:          Online"
+  ];
+
+  return info.join("\n");
+},
+
     clear: () => null
   };
 
@@ -121,13 +139,44 @@ if (terminalForm && terminalInput && terminalOutput && terminalBody) {
     terminalOutput.appendChild(line);
   }
 
+  function addFastfetchOutput() {
+  const output = document.createElement("div");
+  output.className = "fastfetch-output";
+
+  const info = document.createElement("pre");
+  info.className = "fastfetch-info";
+  info.textContent = [
+    "rama@putra",
+    "-------------------------",
+    `OS:          ${navigator.platform}`,
+    `Browser:     ${navigator.userAgent.match(/Chrome|Firefox|Safari|Edge/i)?.[0] || "Unknown"}`,
+    `Language:    ${navigator.language}`,
+    `Resolution:  ${screen.width}x${screen.height}`,
+    `Viewport:    ${window.innerWidth}x${window.innerHeight}`,
+    `CPU Cores:   ${navigator.hardwareConcurrency || "Unknown"}`,
+    "Status:      Online"
+  ].join("\n");
+
+  const logo = document.createElement("div");
+  logo.className = "fastfetch-logo";
+
+const img = document.createElement("img");
+img.src = "./assets/windows11.svg";
+img.alt = "Windows 11";
+
+logo.appendChild(img);
+
+  output.append(info, logo);
+  terminalOutput.appendChild(output);
+}
+
   function executeCommand(rawCommand) {
     const command = rawCommand.trim().toLowerCase();
 
     if (!command) return;
 
     addTerminalLine(
-      "rama@portfolio:~$ " + rawCommand,
+      "rama@putra:~$ " + rawCommand,
       "terminal-command"
     );
 
@@ -136,13 +185,14 @@ if (terminalForm && terminalInput && terminalOutput && terminalBody) {
       return;
     }
 
-    if (commands[command]) {
-      const result = commands[command]();
+   if (command === "fastfetch") {
+  addFastfetchOutput();
 
-      if (result !== null) {
-        addTerminalLine(result);
-      }
-    } else {
+} else if (commands[command]) {
+  const result = commands[command]();
+  if (result !== null) addTerminalLine(result);
+
+} else {  
       addTerminalLine(
         "Command not found: " + command +
         ". Type 'help' to see available commands.",
@@ -413,149 +463,132 @@ setInterval(() => {
    WEBSITE BUILD ANIMATION
 ===================================== */
 
-document.addEventListener("DOMContentLoaded", async () => {
+window.startBuildAnimation = async function () {
+  document.body.classList.add("building-website");
 
-  // Jalankan hanya sekali dalam satu sesi
- 
-  const wait = (ms) =>
-    new Promise(resolve => setTimeout(resolve, ms));
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-  // Buat kursor animasi
   const cursor = document.createElement("div");
   cursor.className = "build-cursor";
+  cursor.style.left = "50%";
+  cursor.style.top = "0px";
   document.body.appendChild(cursor);
 
-  function moveCursor(element) {
-    const rect = element.getBoundingClientRect();
-
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-
-    cursor.animate(
-      [
-        {
-          left: cursor.style.left || "50%",
-          top: cursor.style.top || "50%"
-        },
-        {
-          left: `${x}px`,
-          top: `${y}px`
-        }
-      ],
-      {
-        duration: 450,
-        fill: "forwards",
-        easing: "ease-in-out"
-      }
-    );
-
-    cursor.style.left = `${x}px`;
-    cursor.style.top = `${y}px`;
-  }
-
-  // Ambil seluruh bagian website
-  const sections = [...document.querySelectorAll("section")];
+ const sections = [
+  ...document.querySelectorAll("section, .section")
+];
 
   const selectors = [
-    "h1", "h2", "h3",
-    "p", "img",
-    "a", "button",
-    "li",
-    ".project-card",
-    ".weather-card",
-    ".terminal",
-    ".tech-item"
-  ].join(",");
+  "h1", "h2", "h3", "p", "img",
+  "a", "button", "li",
+  ".project-card",
+  ".weather-card",
+  ".terminal-window",
+  ".tech-card",
+  ".tech-lab",
+  ".tech-grid",
+  ".tech-category-head",
+  ".tech-category-label",
+].join(",");
 
-  // Siapkan elemen untuk dianimasikan
   const allItems = [];
+ 
+  // Masukkan navbar ke animasi pembangunan
+const navbar = document.querySelector(".navbar");
 
-  sections.forEach(section => {
-    let items = [...section.querySelectorAll(selectors)];
+if (navbar) {
+  navbar.classList.remove("reveal", "visible");
+  navbar.classList.add("build-item");
+  allItems.push(navbar);
+}
+sections.forEach(section => {
+  const candidates = [...section.querySelectorAll(selectors)];
 
-    // Hindari animasi ganda pada elemen bersarang
-    items = items.filter(item =>
-      !items.some(other =>
-        other !== item && other.contains(item)
-      )
-    );
+  const items = candidates.filter(item =>
+    !candidates.some(other =>
+      other !== item && other.contains(item)
+    )
+  );
 
-    if (!items.length) items = [section];
+  (items.length ? items : [section]).forEach(item => {
+    item.classList.remove("reveal", "visible", "built");
+    item.style.transition = "";
+    item.style.opacity = "";
+    item.style.transform = "";
+    item.classList.add("build-item");
 
-    items.forEach(item => {
-      item.classList.add("build-item");
-      allItems.push(item);
-    });
+    allItems.push(item);
+  });
+});
+
+// LETAKKAN DI SINI, DI LUAR LOOP
+console.log("Sections:", sections.length);
+console.log("Total elemen:", allItems.length);
+  
+ await wait(300);
+
+// Pastikan semua elemen sudah memiliki build-item
+document.body.classList.remove("build-starting");
+cursor.classList.add("active");
+
+  for (const item of allItems) {
+    const rect = item.getBoundingClientRect();
+    if (
+  rect.bottom > window.innerHeight * 0.8 ||
+  rect.top < 0
+) {
+  window.scrollTo({
+    top: window.scrollY + rect.top - window.innerHeight * 0.35,
+    behavior: "smooth"
   });
 
-  // Mulai dari bagian paling atas
-  window.scrollTo(0, 0);
+  await wait(450);
+}
 
-  await wait(700);
-  cursor.classList.add("active");
+    cursor.animate([
+      {
+        left: cursor.style.left || "50%",
+        top: cursor.style.top || "50%"
+      },
+      {
+        left: `${rect.left + rect.width / 2}px`,
+        top: `${rect.top + rect.height / 2}px`
+      }
+    ], {
+      duration: 450,
+      fill: "forwards",
+      easing: "ease-in-out"
+    });
 
-  // Bangun website sambil melakukan auto-scroll
-  for (const item of allItems) {
-
-    const rect = item.getBoundingClientRect();
-
-    // Scroll mengikuti elemen yang sedang dibangun
-    if (
-      rect.bottom > window.innerHeight * 0.8 ||
-      rect.top < 0
-    ) {
-      const targetY =
-        window.scrollY +
-        rect.top -
-        window.innerHeight * 0.35;
-
-      window.scrollTo({
-        top: Math.max(0, targetY),
-        behavior: "smooth"
-      });
-
-      await wait(450);
-    }
-
-    // Gerakkan kursor ke elemen
-    moveCursor(item);
+    cursor.style.left = `${rect.left + rect.width / 2}px`;
+    cursor.style.top = `${rect.top + rect.height / 2}px`;
 
     await wait(180);
-
-    // Tampilkan elemen
     item.classList.add("built");
-
     await wait(130);
   }
 
-  // Scroll sampai bagian paling bawah
-  window.scrollTo({
-    top: document.documentElement.scrollHeight,
-    behavior: "smooth"
-  });
-
-  await wait(1000);
-
-  // Tunggu 5 detik
-  await wait(5000);
-
-  // Kembali ke bagian paling atas
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-
-  await wait(1200);
-
-  // Selesaikan animasi
   cursor.classList.remove("active");
-
   await wait(400);
-
   cursor.remove();
+  console.log("ANIMASI SUDAH MENCAPAI AKHIR");  
+  document.body.classList.remove("building-website");
+  console.log("Build selesai");
 
+console.log(
+  "Elemen belum built:",
+  document.querySelectorAll(".build-item:not(.built)").length
+);
+
+console.log(
+  "Building class:",
+  document.body.classList.contains("building-website")
+);
+
+document.querySelectorAll(".build-item").forEach(item => {
+  item.classList.remove("build-item", "built");
 });
-
+};
 /* =========================================
    INTERACTIVE TECH STACK PLAYGROUND
 ========================================= */
@@ -587,7 +620,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return f"Hi {visitor}! Built from {base} · {frames} frames @ {fps}fps"</pre>
         <div class="tech-demo-box">
           <div class="tech-demo-actions">
-            <input type="text" class="tech-lab-input" id="pyVisitorInput" placeholder="Nama kamu..." value="Rama" maxlength="24" aria-label="Visitor name">
+            <input type="text" class="tech-lab-input" id="pyVisitorInput" placeholder="Your Name..." value="Rama" maxlength="24" aria-label="Visitor name">
             <button type="button" class="tech-lab-btn" id="pyRunBtn">▶ Run Script</button>
           </div>
           <div class="tech-output-box" id="pyOutput">Click "▶ Run Script" to execute python snippet...</div>
@@ -823,3 +856,159 @@ button.addEventListener("click", () => {
 
   selectTech(activeTech);
 })();
+/* =========================================
+   WEBSITE INTRO CONTROLLER
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const intro = document.getElementById("introScreen");
+  const yesButton = document.getElementById("introYes");
+  const noButton = document.getElementById("introNo");
+
+  if (!intro || !yesButton || !noButton) return;
+
+  const wait = ms =>
+    new Promise(resolve => setTimeout(resolve, ms));
+
+  let selected = false;
+
+  // YES: jalankan Build Animation
+ yesButton.addEventListener("click", async () => {
+
+  if (selected) return;
+  selected = true;
+  document.body.classList.add("build-starting");
+
+  // Sembunyikan DEVELOPMENT selama intro mengecil
+const categoryHead = document.querySelector(".tech-category-head");
+
+if (categoryHead) {
+  categoryHead.style.setProperty("display", "none", "important");
+}
+
+  window.scrollTo({
+    top: 0,
+    left: 0,
+    behavior: "instant"
+  });
+
+  yesButton.disabled = true;
+  noButton.disabled = true;
+
+  intro.classList.add("is-skipping");
+  document.body.classList.add("building-website");
+  await wait(3500);
+
+  intro.classList.add("is-hidden");
+
+  await wait(850);
+
+ intro.remove();
+
+// Pulihkan heading sebelum animasi pembangunan dimulai
+if (categoryHead) {
+  categoryHead.style.removeProperty("display");
+}
+
+if (typeof window.startBuildAnimation === "function") {
+  await window.startBuildAnimation();
+}
+
+});
+
+  // NO: tampilkan autograph
+  noButton.addEventListener("click", async () => {
+  document.body.classList.remove("building-website");
+
+    if (selected) return;
+    selected = true;
+
+    yesButton.disabled = true;
+    noButton.disabled = true;
+
+    intro.classList.add("is-skipping");
+
+    // Tunggu prompt mengecil dan video muncul
+    await wait(3500);
+
+    intro.classList.add("is-hidden");
+
+    await wait(850);
+
+    intro.remove();
+
+    // Tampilkan elemen website tanpa Build Animation
+    document.querySelectorAll(".reveal").forEach(element => {
+      element.classList.add("visible");
+    });
+
+    document.querySelectorAll(".build-item").forEach(element => {
+      element.classList.add("built");
+    });
+
+  });
+
+});
+// MOBILE NAVIGATION
+
+const menuBtn = document.getElementById("menuBtn");
+const mainNav = document.querySelector(".navbar nav");
+
+if (menuBtn && mainNav) {
+menuBtn.addEventListener("click", () => {
+  const isOpen = mainNav.classList.toggle("open");
+
+  menuBtn.textContent = isOpen ? "✕" : "☰";
+  menuBtn.setAttribute("aria-expanded", isOpen);
+});
+
+  mainNav.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      mainNav.classList.remove("open");
+      menuBtn.textContent = "☰";
+      menuBtn.setAttribute("aria-expanded", "false");
+    });
+  });
+
+} 
+const introYes = document.getElementById("introYes");
+const introNo = document.getElementById("introNo");
+
+introYes?.addEventListener("click", () => {
+  document.body.classList.add("intro-yes");
+  document.body.classList.remove("intro-no");
+});
+
+introNo?.addEventListener("click", () => {
+  document.body.classList.add("intro-no");
+  document.body.classList.remove("intro-yes");
+}); 
+fastfetch: () => {
+  const info = [
+    "rama@putra",
+    "------------------------",
+    `OS:              ${navigator.platform || "Unknown"}`,
+    `Browser:         ${navigator.userAgent.match(/Chrome|Firefox|Safari|Edge/i)?.[0] || "Unknown"}`,
+    `Language:        ${navigator.language}`,
+    `Resolution:      ${screen.width}x${screen.height}`,
+    `Viewport:        ${window.innerWidth}x${window.innerHeight}`,
+    `CPU Cores:       ${navigator.hardwareConcurrency || "Unknown"}`,
+    `Memory:          ${navigator.deviceMemory ? navigator.deviceMemory + " GB" : "Unknown"}`,
+    "Status:          Online"
+  ];
+
+  const windowsLogo = [
+    "████████╗",
+    "╚══██╔══╝",
+    "   ██║   ",
+    "   ██║   "
+  ];
+
+  return `
+    <div class="fastfetch-output">
+      <pre class="fastfetch-info">${info.join("\n")}</pre>
+      <pre class="fastfetch-logo">${windowsLogo.join("\n")}</pre>
+    </div>
+  `;
+} 
