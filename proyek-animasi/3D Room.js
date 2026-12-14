@@ -55,7 +55,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -1781,7 +1781,7 @@ function animateCharacter(t) {
   let pageVisible = !document.hidden;
   let raf = 0;
 
-  const clock = new THREE.Clock();
+  const clock = new THREE.Timer();
 
   function resize() {
     const width = Math.max(1, mount.clientWidth);
@@ -1828,8 +1828,6 @@ function animateCharacter(t) {
   function startLoop() {
     if (raf) return;
 
-    clock.start();
-
     const frame = () => {
       if (!isVisible || !pageVisible) {
         raf = 0;
@@ -1838,8 +1836,10 @@ function animateCharacter(t) {
 
       raf = requestAnimationFrame(frame);
 
-      const t = clock.getElapsedTime();
+      clock.update();
 
+    const t = clock.getElapsed();
+    
      if (!firstPersonActive) {
   controls.update();
 }

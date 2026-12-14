@@ -3864,3 +3864,56 @@ body.intro-no .terminal-window {
   left: -90px;
   top: 0px;
 }
+/* FIX: EXCESSIVE SPACE AT THE BOTTOM */
+
+html,
+body,
+#root {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+main {
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+main > section:last-child {
+  min-height: auto;
+  margin-bottom: 0;
+  padding-bottom: 40px;
+}
+
+footer {
+  min-height: auto;
+  margin-bottom: 0 !important;
+  padding-bottom: 24px !important;
+}
+#root {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  pointer-events: none;
+}
+
+#root > div {
+  min-height: 0 !important;
+}
+
+#root canvas {
+  pointer-events: none;
+}
+h1 {
+  font-size: clamp(58px, 7.3vw, 105px);
+  line-height: 0.91;
+  letter-spacing: -5px;
+  margin: 24px 0 34px;
+    font-weight: 500;
+}
