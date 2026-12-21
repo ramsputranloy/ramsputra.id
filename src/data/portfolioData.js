@@ -15,7 +15,7 @@ import cssIcon from "../../assets/css-3.svg";
 import reactIcon from "../../assets/React.svg";
 import threeIcon from "../../assets/ThreeJS.png";
 import nodeIcon from "../../assets/NodeJS.svg";
-import viteIcon from "../../assets/Vite.svg";
+import viteIcon from "../../assets/vite.svg";
 import tailwindIcon from "../../assets/Tailwind.svg";
 
 export const ASSETS = {
