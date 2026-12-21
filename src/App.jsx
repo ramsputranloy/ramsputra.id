@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { MotionConfig, motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
+import stormBackground from "../assets/Storm light (1).mp4";
 import AutographCanvas from "./components/AutographCanvas";
 import Hero3DCanvas from "./components/Hero3DCanvas";
 import InteractiveRoom3D from "./components/InteractiveRoom3D";
@@ -16,11 +17,6 @@ import {
   SOCIAL_LINKS,
   TECH_STACK,
 } from "./data/portfolioData";
-
-// The new Rama Studio project runs as a separate app during local development.
-// Set VITE_NEW_WEBSITE_URL when the new site has a public deployment URL.
-const NEW_WEBSITE_URL =
-  import.meta.env.VITE_NEW_WEBSITE_URL || "https://ramaputraa2.netlify.app/";
 
 const sectionMotion = {
   initial: { opacity: 0, y: 36 },
@@ -103,6 +99,17 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <video
+        className="site-video-background"
+        src={stormBackground}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+      />
+
       {/* AMBIENT VIGNETTE + CURSOR SPOTLIGHT */}
       <div className="bg-atmosphere" aria-hidden="true" />
       <div className="cursor-spotlight" aria-hidden="true" />
@@ -143,14 +150,6 @@ function App() {
                 />
               ))}
             </div>
-
-            <a
-              href={NEW_WEBSITE_URL}
-              className="nav-new-site-pill"
-              title="Open the New Website"
-            >
-              New Website <span>↗</span>
-            </a>
 
             <button
               type="button"
@@ -219,15 +218,10 @@ function App() {
               </div>
             </motion.div>
 
-            <motion.div
-              className="hero-visual-col"
-              initial={{ opacity: 0, scale: 0.92 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <Hero3DCanvas accentColor={activeTheme.color} />
-              <div className="floating-tag tag-one">DEVELOPMENT</div>
-            </motion.div>
+            <div className="hero-visual-col">
+              <Hero3DCanvas accentColor={activeTheme.color} showHud={false} />
+            </div>
+
           </div>
 
           {/* HERO INFO BENTO STRIP */}
@@ -485,21 +479,6 @@ function App() {
             <span className="tech-category-hint">
               <span className="pulse-dot" /> SELECT A CARD TO TEST LIVE
             </span>
-          </div>
-
-          <div className="development-object glass-panel">
-            <div className="development-object-copy">
-              <p className="eyebrow"><span className="dot" /> INTERACTIVE 3D OBJECT</p>
-              <h3>Shape the development core.</h3>
-              <p>
-                Drag to orbit the object, move your pointer across the stage, or click
-                it to cycle through three different forms.
-              </p>
-              <span className="development-object-meta">THREE.JS · REAL-TIME FORM STUDY</span>
-            </div>
-            <div className="development-object-visual">
-              <Hero3DCanvas accentColor={activeTheme.color} />
-            </div>
           </div>
 
           <div className="tech-grid" role="tablist" aria-label="Interactive tech stack">

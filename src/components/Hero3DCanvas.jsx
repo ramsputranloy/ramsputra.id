@@ -7,12 +7,13 @@ const SHAPES = [
   { id: "octa", label: "QUANTUM PRISM" },
 ];
 
-export default function Hero3DCanvas({ accentColor = "#3b82f6" }) {
+export default function Hero3DCanvas({ accentColor = "#3b82f6", showHud = true }) {
   const mountRef = useRef(null);
   const accentRef = useRef(accentColor);
   const shapeIndexRef = useRef(0);
   const pulseRef = useRef(0);
   const [shapeLabel, setShapeLabel] = useState(SHAPES[0].label);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   useEffect(() => {
     accentRef.current = accentColor;
@@ -34,6 +35,7 @@ export default function Hero3DCanvas({ accentColor = "#3b82f6" }) {
         powerPreference: "high-performance",
       });
     } catch {
+      setWebglUnavailable(true);
       return undefined;
     }
 
@@ -287,13 +289,22 @@ export default function Hero3DCanvas({ accentColor = "#3b82f6" }) {
 
   return (
     <div className="hero-3d-shell">
-      <div className="hero-3d-canvas" ref={mountRef} title="Drag to rotate · Click to morph 3D core" />
-      <div className="hero-3d-hud">
+      <div className="hero-3d-canvas" ref={mountRef} title="Drag to rotate · Click to morph 3D core">
+        {webglUnavailable && (
+          <svg viewBox="0 0 320 260" role="img" aria-label="Hyper Core illustration" style={{ width: '100%', height: '100%' }}>
+            <g fill="none" stroke={accentColor} strokeWidth="1.5">
+              <path d="M160 30 245 85 245 175 160 230 75 175 75 85Z M160 30 110 105 110 155 160 230 210 155 210 105Z M75 85 210 105 245 85 M75 175 210 155 245 175 M110 105 210 105 M110 155 210 155" />
+              <ellipse cx="160" cy="130" rx="125" ry="38" transform="rotate(-22 160 130)" />
+            </g>
+          </svg>
+        )}
+      </div>
+      {showHud && <div className="hero-3d-hud">
         <span className="hero-3d-pill">
           <span className="pulse-dot" /> {shapeLabel}
         </span>
         <span className="hero-3d-hint">DRAG TO ORBIT · CLICK TO MORPH</span>
-      </div>
+      </div>}
     </div>
   );
 }
