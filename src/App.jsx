@@ -23,7 +23,7 @@ import {
 // The new Rama Studio project runs as a separate app during local development.
 // Set VITE_NEW_WEBSITE_URL when the new site has a public deployment URL.
 const NEW_WEBSITE_URL =
-  import.meta.env.VITE_NEW_WEBSITE_URL || "https://ramaputra2.netlify.app/";
+  import.meta.env.VITE_NEW_WEBSITE_URL || "https://ramaputraa2.netlify.app/";
 
 const sectionMotion = {
   initial: { opacity: 0, y: 36 },
