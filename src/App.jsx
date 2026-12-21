@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 import { MotionConfig, motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
-import AnimasiDesktop from "./AnimasiSaya";
-import AnimasiMobile from "./AnimasiMobile";
 import AutographCanvas from "./components/AutographCanvas";
 import Hero3DCanvas from "./components/Hero3DCanvas";
 import InteractiveRoom3D from "./components/InteractiveRoom3D";
@@ -33,9 +31,6 @@ const sectionMotion = {
 };
 
 function App() {
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== "undefined" ? window.matchMedia("(max-width: 768px)").matches : false
-  );
   const [themeId, setThemeId] = useState("blue");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [activeTechId, setActiveTechId] = useState(null);
@@ -55,13 +50,6 @@ function App() {
     damping: 26,
     restDelta: 0.001,
   });
-
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 768px)");
-    const updateScreen = () => setIsMobile(media.matches);
-    media.addEventListener("change", updateScreen);
-    return () => media.removeEventListener("change", updateScreen);
-  }, []);
 
   useEffect(() => {
     const updateClock = () => {
@@ -126,23 +114,6 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      {/* PRESERVED REACT WEBGL2 CRT WARP BACKGROUND */}
-      <div
-        className="react-bg-layer"
-        style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: -1,
-          pointerEvents: "none",
-        }}
-      >
-        {isMobile ? (
-          <AnimasiMobile color={activeTheme.color} backgroundColor={activeTheme.bg} />
-        ) : (
-          <AnimasiDesktop color={activeTheme.color} backgroundColor={activeTheme.bg} />
-        )}
-      </div>
-
       {/* AMBIENT VIGNETTE + CURSOR SPOTLIGHT */}
       <div className="bg-atmosphere" aria-hidden="true" />
       <div className="cursor-spotlight" aria-hidden="true" />
