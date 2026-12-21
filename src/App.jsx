@@ -3,7 +3,6 @@ import { MotionConfig, motion, AnimatePresence, useScroll, useSpring } from "fra
 import AutographCanvas from "./components/AutographCanvas";
 import Hero3DCanvas from "./components/Hero3DCanvas";
 import InteractiveRoom3D from "./components/InteractiveRoom3D";
-import IntroExperience from "./components/IntroExperience";
 import TechLabModal from "./components/TechLabModal";
 import TiltCard from "./components/TiltCard";
 import WeatherAndTerminal from "./components/WeatherAndTerminal";
@@ -37,8 +36,6 @@ function App() {
   const [roomModalOpen, setRoomModalOpen] = useState(false);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
   const [flagMobileActive, setFlagMobileActive] = useState(false);
-  const [introDone, setIntroDone] = useState(false);
-  const [kineticBurst, setKineticBurst] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
   const [witaClock, setWitaClock] = useState("");
 
@@ -89,14 +86,6 @@ function App() {
     }, 2400);
   };
 
-  const handleIntroComplete = (choice) => {
-    setIntroDone(true);
-    if (choice === "yes") {
-      setKineticBurst(true);
-      window.setTimeout(() => setKineticBurst(false), 1800);
-    }
-  };
-
   const handleJumpToSection = (selector) => {
     setRoomModalOpen(false);
     const el = document.querySelector(selector);
@@ -120,9 +109,6 @@ function App() {
 
       {/* SCROLL TELEMETRY PROGRESS BAR */}
       <motion.div className="scroll-progress-bar" style={{ scaleX: smoothProgress }} />
-
-      {/* INTRO EXPERIENCE OVERLAY */}
-      {!introDone && <IntroExperience onComplete={handleIntroComplete} />}
 
       {/* FLOATING GLASS NAVIGATION */}
       <header className="navbar-shell">
@@ -187,7 +173,7 @@ function App() {
         </div>
       </header>
 
-      <main id="home" className={kineticBurst ? "kinetic-entrance" : ""}>
+      <main id="home">
         {/* HERO SECTION */}
         <section className="section hero-section">
           <div className="hero-top-grid">
