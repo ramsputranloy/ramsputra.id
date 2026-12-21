@@ -3917,3 +3917,175 @@ h1 {
   margin: 24px 0 34px;
     font-weight: 500;
 }
+
+/* MY TOOLKIT — GLASSMORPHISM */
+
+.tech-card,
+.tech-lab {
+  background: rgba(255, 255, 255, 0.055);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 30px rgba(0, 0, 0, 0.12);
+
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.tech-card:hover {
+  background: rgba(255, 255, 255, 0.105);
+  border-color: rgba(156, 255, 133, 0.45);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 35px rgba(0, 0, 0, 0.18);
+}
+
+.tech-card.is-active {
+  background: rgba(156, 255, 133, 0.09);
+  border-color: rgba(156, 255, 133, 0.55);
+}
+
+.tech-lab {
+  background: rgba(20, 20, 20, 0.48);
+  border-color: rgba(255, 255, 255, 0.15);
+  border-radius: 18px;
+}
+/* FULL PAGE BLUR OVERLAY */
+#techLab {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  /* Transparan, tanpa lapisan hitam */
+  background: rgba(255, 255, 255, 0.01);
+
+  /* Blur seluruh website di belakang popup */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+#techLab[hidden] {
+  display: none !important;
+}
+
+/* POPUP TETAP TAJAM */
+.tech-lab-window {
+  position: relative;
+  width: min(1020px, 92vw);
+  max-height: calc(100vh - 40px);
+  margin: auto;
+  overflow-y: auto;
+
+  background: rgba(25, 27, 31, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 28px;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.25);
+}
+
+body.tech-popup-open {
+  overflow: hidden;
+}
+
+/* =================================
+   TECH STACK FULLSCREEN POPUP
+================================= */
+
+.tech-popup-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+
+  width: 100vw !important;
+  height: 100dvh !important;
+
+  display: flex;
+  align-items: center !important;
+  justify-content: center !important;
+
+  padding: 24px;
+  box-sizing: border-box;
+
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  z-index: 99999;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    opacity 0.25s ease,
+    visibility 0.25s ease;
+}
+
+.tech-popup-overlay.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* POPUP CONTENT */
+
+.tech-popup {
+  position: relative !important;
+
+  width: min(900px, 100%);
+  max-height: calc(100dvh - 48px);
+
+  margin: 0 !important;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  background: rgba(25, 25, 25, 0.96);
+  color: #fff;
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+
+  box-shadow: 0 25px 100px rgba(0, 0, 0, 0.5);
+
+  transform: translateY(15px) scale(0.98);
+  transition: transform 0.25s ease;
+}
+
+.tech-popup-overlay.active .tech-popup {
+  transform: translateY(0) scale(1);
+}
+
+/* LOCK BACKGROUND SCROLL */
+
+body.tech-popup-open {
+  overflow: hidden !important;
+  height: 100%;
+  touch-action: none;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .tech-popup-overlay {
+    padding: 12px;
+  }
+
+  .tech-popup {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    border-radius: 14px;
+  }
+}
+  
