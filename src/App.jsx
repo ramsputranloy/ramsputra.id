@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { MotionConfig, motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
-import stormBackground from "../assets/Storm light (1).mp4";
+import stormBackground from "../assets/metal-human.mp4";
 import AutographCanvas from "./components/AutographCanvas";
 import Hero3DCanvas from "./components/Hero3DCanvas";
 import InteractiveRoom3D from "./components/InteractiveRoom3D";
