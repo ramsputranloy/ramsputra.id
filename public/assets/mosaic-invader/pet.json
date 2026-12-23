@@ -1,0 +1,6 @@
+{
+  "id": "mosaic-invader",
+  "displayName": "Mosaic Invader",
+  "description": "Mosaic Invader is a cyan arcade alien Codex pet with tile-mosaic styling, stubby antennae, and bright big-eye animation poses.",
+  "spritesheetPath": "spritesheet.webp"
+}

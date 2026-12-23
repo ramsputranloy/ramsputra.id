@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import stormBackground from "../assets/metal-human.mp4";
 import AutographCanvas from "./components/AutographCanvas";
@@ -25,9 +25,325 @@ const sectionMotion = {
   transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] },
 };
 
+function LetterScramble({ text, delay = 0 }) {
+  const [display, setDisplay] = useState(text);
+  const frame = useRef(0);
+  const active = useRef(false);
+  const play = () => {
+    if (active.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    active.current = true;
+    const letters = "abcdefghijklmnopqrstuvwxyz";
+    let started = null;
+    const tick = (time) => {
+      if (started === null) started = time;
+      const progress = Math.min((time - started) / 850, 1);
+      const resolved = Math.floor(progress * text.length);
+      setDisplay([...text].map((char, index) => {
+        if (index < resolved || !/[a-z]/i.test(char)) return char;
+        const letter = letters[Math.floor(Math.random() * letters.length)];
+        return char === char.toUpperCase() ? letter.toUpperCase() : letter;
+      }).join(""));
+      if (progress < 1) frame.current = window.requestAnimationFrame(tick);
+      else {
+        setDisplay(text);
+        active.current = false;
+      }
+    };
+    frame.current = window.requestAnimationFrame(tick);
+  };
+  useEffect(() => {
+    const first = window.setTimeout(play, 1800 + delay);
+    const repeat = window.setInterval(play, 10000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(repeat);
+      window.cancelAnimationFrame(frame.current);
+      active.current = false;
+    };
+  }, [text, delay]);
+  return (
+    <span className="letter-scramble" aria-label={text} onMouseEnter={play}>
+      <span aria-hidden="true">{display}</span>
+    </span>
+  );
+}
+
+function CodexPet() {
+  const [pose, setPose] = useState("idle");
+  const [greeting, setGreeting] = useState(false);
+  const [greetingText, setGreetingText] = useState("");
+  const anchorRef = useRef(null);
+  const followerRef = useRef(null);
+  const audioRef = useRef(null);
+  const poseRef = useRef("idle");
+  const waveTimer = useRef(0);
+  const waving = useRef(false);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let lastTime = 0;
+    let travelPhase = "normal";
+    let phaseTimer = 0;
+    let revealFrame = 0;
+    let position = null;
+    let activeIndex = 0;
+    let lastScroll = window.scrollY;
+    let movingUntil = 0;
+    let sections = [];
+    let textBoxes = [];
+    const petWidth = 150;
+    const petHeight = 200;
+    const layoutBox = (element) => {
+      let x = 0, y = 0;
+      for (let node = element; node; node = node.offsetParent) {
+        x += node.offsetLeft;
+        y += node.offsetTop;
+      }
+      return { x, y, width: element.offsetWidth, height: element.offsetHeight };
+    };
+    const scaleFor = (index) => {
+      if (index === 0) return window.innerWidth < 560 ? 0.86 : window.innerWidth < 900 ? 1.00 : 1.14;
+      return window.innerWidth < 560 ? 0.78 : window.innerWidth < 900 ? 0.84 : 0.94;
+    };
+    const limitToViewport = (x, scale) => Math.max(petWidth / 2 * scale + 4,
+      Math.min(window.innerWidth - petWidth / 2 * scale - 4, x));
+    const measure = () => {
+      const main = document.querySelector("main");
+      if (!main) return;
+      const sectionElements = Array.from(main.querySelectorAll(".section"));
+      sections = (sectionElements.length ? sectionElements : [main])
+        .map((element, index) => {
+          const attachment = index === 0
+            ? element.querySelector(".hero-copy h1") || anchorRef.current
+            : element.querySelector(".section-head h2, .section-head, h2, .glass-panel") || element;
+          return { element, attachment, box: layoutBox(element) };
+        })
+        .sort((a, b) => a.box.y - b.box.y);
+      textBoxes = Array.from(document.querySelectorAll(
+        "main h1, main h2, main h3, main p, main li, main a, main .eyebrow, main .hero-tag-list"
+      )).map(layoutBox).filter((box) => box.width > 18 && box.height > 8);
+    };
+    const activeSectionAt = (scroll) => {
+      const marker = scroll + window.innerHeight * 0.42;
+      let index = 0;
+      sections.forEach((section, candidate) => {
+        if (section.box.y <= marker) index = candidate;
+      });
+      return index;
+    };
+    const targetFor = (index, scroll) => {
+      const section = sections[index] || sections[0];
+      if (!section) return null;
+      const scale = scaleFor(index);
+      const box = layoutBox(section.attachment || section.element);
+      const foot = box.y + box.height * 0.5 + petHeight * scale * 0.5;
+      const center = limitToViewport(box.x + box.width + petWidth * scale * 0.38, scale);
+      return {
+        x: Math.max(4, Math.min(window.innerWidth - petWidth * scale - 4, center - petWidth / 2 * scale)),
+        y: Math.max(64, Math.min(window.innerHeight - petHeight * scale - 4,
+          foot - scroll - petHeight * scale + 4)),
+        scale,
+      };
+    };
+    const tick = (time) => {
+      frame = 0;
+      const pet = followerRef.current;
+      if (!pet || !sections.length) return;
+      if (travelPhase === "out" || travelPhase === "hidden") return;
+      if (reduced.matches) {
+        const target = targetFor(activeIndex, window.scrollY);
+        if (target) {
+          position = target;
+          pet.style.transform = `translate3d(${target.x}px, ${target.y}px, 0) scale3d(${target.scale}, ${target.scale}, 1)`;
+        }
+        pet.dataset.ready = "true";
+        if (!waving.current && poseRef.current !== "idle") {
+          poseRef.current = "idle";
+          setPose("idle");
+        }
+        return;
+      }
+      const scroll = Math.max(0, window.scrollY);
+      const scrollDelta = scroll - lastScroll;
+      if (Math.abs(scrollDelta) > 0.4) movingUntil = time + 180;
+      lastScroll = scroll;
+      const goal = targetFor(activeIndex, scroll);
+      if (!goal) return;
+      const dt = lastTime ? Math.min(40, time - lastTime) : 16;
+      lastTime = time;
+      if (!position || reduced.matches) position = { ...goal };
+      else {
+        const blend = 1 - Math.exp(-dt / 72);
+        position.x += (goal.x - position.x) * blend;
+        position.y += (goal.y - position.y) * blend;
+        position.scale += (goal.scale - position.scale) * blend;
+      }
+      pet.style.transform = `translate3d(${position.x.toFixed(2)}px, ${position.y.toFixed(2)}px, 0) scale3d(${position.scale.toFixed(4)}, ${position.scale.toFixed(4)}, 1)`;
+      const petPageBox = {
+        x: position.x,
+        y: position.y + scroll,
+        width: petWidth * position.scale,
+        height: petHeight * position.scale,
+      };
+      const overlapsText = textBoxes.some((text) =>
+        petPageBox.x < text.x + text.width && petPageBox.x + petPageBox.width > text.x &&
+        petPageBox.y < text.y + text.height && petPageBox.y + petPageBox.height > text.y
+      );
+      pet.dataset.obscured = overlapsText ? "true" : "false";
+      pet.dataset.ready = "true";
+      if (!waving.current) {
+        const direction = scrollDelta < 0 ? "left" : "right";
+        const nextPose = time < movingUntil
+          ? (Math.abs(scrollDelta) > 18 ? `run-${direction}` : direction)
+          : "idle";
+        if (poseRef.current !== nextPose) {
+          poseRef.current = nextPose;
+          setPose(nextPose);
+        }
+      }
+      const settling = Math.abs(goal.x - position.x) + Math.abs(goal.y - position.y) > 0.2 ||
+        Math.abs(goal.scale - position.scale) > 0.001;
+      if (settling) frame = window.requestAnimationFrame(tick);
+      else lastTime = 0;
+    };
+    const request = () => { if (!frame) frame = window.requestAnimationFrame(tick); };
+    const phase = (next) => {
+      travelPhase = next;
+      if (followerRef.current) followerRef.current.dataset.travel = next;
+    };
+    const reveal = () => {
+      if (travelPhase !== "hidden") return;
+      position = null;
+      lastTime = 0;
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+      phase("place");
+      tick(performance.now());
+      revealFrame = window.requestAnimationFrame(() => {
+        if (travelPhase !== "place") return;
+        phase("in");
+        phaseTimer = window.setTimeout(() => phase("normal"), 620);
+      });
+    };
+    const onScroll = () => {
+      const nextIndex = activeSectionAt(window.scrollY);
+      if (nextIndex === activeIndex) { request(); return; }
+      activeIndex = nextIndex;
+      window.clearTimeout(phaseTimer);
+      window.cancelAnimationFrame(revealFrame);
+      if (!waving.current) {
+        poseRef.current = "jump";
+        setPose("jump");
+      }
+      if (reduced.matches) {
+        position = null;
+        phase("normal");
+        request();
+        return;
+      }
+      if (travelPhase === "normal" || travelPhase === "in" || travelPhase === "place") phase("out");
+      phaseTimer = window.setTimeout(() => {
+        phase("hidden");
+        reveal();
+      }, 360);
+    };
+    const resize = () => { measure(); activeIndex = activeSectionAt(window.scrollY); request(); };
+    measure();
+    activeIndex = activeSectionAt(window.scrollY);
+    if (!sections.length) {
+      sections = [{ element: document.querySelector("main"), box: {
+        x: 0, y: 0, width: window.innerWidth, height: window.innerHeight,
+      } }];
+    }
+    request();
+    const observer = new ResizeObserver(resize);
+    if (document.querySelector("main")) observer.observe(document.querySelector("main"));
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", resize);
+    window.addEventListener("load", resize);
+    reduced.addEventListener("change", resize);
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("load", resize);
+      window.cancelAnimationFrame(revealFrame);
+      window.clearTimeout(phaseTimer);
+      reduced.removeEventListener("change", resize);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!greeting) { setGreetingText(""); return; }
+    const message = "Hai! I'm Rama Putra. Welcome to my website!.";
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setGreetingText(message);
+      return;
+    }
+    let index = 0;
+    const timer = window.setInterval(() => {
+      index++;
+      setGreetingText(message.slice(0, index));
+      if (index >= message.length) window.clearInterval(timer);
+    }, 28);
+    return () => window.clearInterval(timer);
+  }, [greeting]);
+
+  useEffect(() => () => {
+    window.clearTimeout(waveTimer.current);
+    audioRef.current?.close().catch(() => {});
+    audioRef.current = null;
+  }, []);
+
+  const interact = () => {
+    waving.current = true;
+    setPose("wave");
+    window.clearTimeout(waveTimer.current);
+    waveTimer.current = window.setTimeout(() => {
+      waving.current = false;
+      poseRef.current = "idle";
+      setPose("idle");
+    }, 2200);
+    if (window.scrollY < 120) setGreeting((open) => !open);
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    try {
+      audioRef.current ||= new AudioContextClass();
+      const context = audioRef.current;
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.frequency.setValueAtTime(420, context.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(760, context.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.08, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.24);
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.24);
+    } catch { /* Audio is optional. */ }
+  };
+
+  return (
+    <div className="mosaic-pet-anchor" ref={anchorRef}>
+      <div className="mosaic-follower" ref={followerRef} data-ready="true" data-travel="normal">
+        <button type="button" className="mosaic-pet-button" onClick={interact}
+          aria-label="Mosaic Invader" aria-expanded={greeting}>
+          <span className={`mosaic-sprite mosaic-sprite--${pose}`} aria-hidden="true">
+            <span className="codex-robot-core" />
+          </span>
+        </button>
+        {greeting && <span className="mosaic-greeting" role="status">{greetingText}</span>}
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const [themeId, setThemeId] = useState("blue");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState("home");
   const [activeTechId, setActiveTechId] = useState(null);
   const [roomModalOpen, setRoomModalOpen] = useState(false);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
@@ -36,6 +352,52 @@ function App() {
   const [witaClock, setWitaClock] = useState("");
 
   const activeTheme = SHADER_THEMES.find((t) => t.id === themeId) || SHADER_THEMES[0];
+
+  useEffect(() => {
+    const revealSelector = [
+      "main .section-head",
+      "main .hero-bento-card",
+      "main .coding-card",
+      "main .experience-company-banner",
+      "main .experience-photo",
+      "main .company-contact-panel",
+      "main .experience-details",
+      "main .tech-category-head",
+      "main .tech-card",
+      "main .contact-row-card",
+      "main .personal-space-content",
+      "main .personal-space-feature",
+      "main .personal-space-inline-3d",
+    ].join(", ");
+    const elements = Array.from(document.querySelectorAll(revealSelector));
+    if (!elements.length) return undefined;
+
+    document.documentElement.classList.add("has-scroll-reveal");
+    elements.forEach((element, index) => {
+      element.dataset.reveal = "true";
+      element.style.setProperty("--reveal-delay", `${Math.min(index % 4, 3) * 70}ms`);
+    });
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches || !("IntersectionObserver" in window)) {
+      elements.forEach((element) => { element.dataset.revealed = "true"; });
+      return () => document.documentElement.classList.remove("has-scroll-reveal");
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.dataset.revealed = "true";
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -9% 0px", threshold: 0.08 });
+
+    elements.forEach((element) => observer.observe(element));
+    return () => {
+      observer.disconnect();
+      document.documentElement.classList.remove("has-scroll-reveal");
+    };
+  }, []);
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -59,6 +421,116 @@ function App() {
     updateClock();
     const timer = window.setInterval(updateClock, 1000);
     return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionPreference.matches || !("IntersectionObserver" in window)) return;
+    const elements = Array.from(document.querySelectorAll(
+      "main .section-head, main .about-content, main .about-profile-card, main .hero-bento-card, main .coding-card, main .experience-company-banner, main .experience-photo, main .experience-details, main .tech-card, main .contact-row-card, main .weather-card, main .terminal-window, main .personal-space-feature"
+    ));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("reveal-visible");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -4% 0px" });
+    elements.forEach((element, index) => {
+      if (element.getBoundingClientRect().top < window.innerHeight) return;
+      element.style.setProperty("--reveal-delay", `${(index % 3) * 65}ms`);
+      element.classList.add("scroll-reveal");
+      observer.observe(element);
+    });
+    return () => {
+      observer.disconnect();
+      elements.forEach((element) => {
+        element.classList.remove("scroll-reveal", "reveal-visible");
+        element.style.removeProperty("--reveal-delay");
+      });
+    };
+  }, []);
+
+  useEffect(() => {
+    const media = document.querySelectorAll("img, video");
+    const cleanups = [];
+    media.forEach((element) => {
+      const ready = element.tagName === "IMG" ? element.complete : element.readyState >= 2;
+      if (ready) return;
+      element.classList.add("media-skeleton");
+      const finish = () => element.classList.remove("media-skeleton");
+      element.addEventListener("load", finish);
+      element.addEventListener("canplay", finish);
+      cleanups.push(() => {
+        element.removeEventListener("load", finish);
+        element.removeEventListener("canplay", finish);
+      });
+    });
+    return () => cleanups.forEach((cleanup) => cleanup());
+  }, []);
+
+  useEffect(() => {
+    const sections = ["home", "about", "coding", "experience", "tech-stack", "personalSpaceLayout", "contact"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => entry.isIntersecting && setActiveNav(entry.target.id)),
+      { rootMargin: "-25% 0px -60%", threshold: 0 }
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const finePointer = window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let active = null;
+    let pointerFrame = 0;
+    let pointerEvent = null;
+    const reset = () => {
+      active?.style.removeProperty("--magnetic-x");
+      active?.style.removeProperty("--magnetic-y");
+      active = null;
+    };
+    const move = (event) => {
+      if (!finePointer.matches || event.pointerType === "touch") { reset(); return; }
+      let nearest = null;
+      let distance = 72;
+      document.querySelectorAll("button:not(:disabled):not(.mosaic-pet-button), a.btn-primary-glow, a.btn-glass, a.arrow-circle, a.text-link, a.nav-new-site-pill").forEach((button) => {
+        const rect = button.getBoundingClientRect();
+        if (!rect.width || !rect.height || rect.bottom < 0 || rect.top > window.innerHeight ||
+            button.closest("[inert], [hidden]") || getComputedStyle(button).visibility === "hidden") return;
+        const dx = event.clientX - (rect.left + rect.width / 2);
+        const dy = event.clientY - (rect.top + rect.height / 2);
+        const gap = Math.hypot(Math.max(0, Math.abs(dx) - rect.width / 2), Math.max(0, Math.abs(dy) - rect.height / 2));
+        if (gap < distance) { distance = gap; nearest = { button, dx, dy }; }
+      });
+      if (active !== nearest?.button) reset();
+      if (!nearest) return;
+      active = nearest.button;
+      active.classList.add("magnetic-target");
+      const force = 0.3 * (1 - distance / 72);
+      const limit = (value) => Math.max(-12, Math.min(12, value));
+      active.style.setProperty("--magnetic-x", `${limit(nearest.dx * force)}px`);
+      active.style.setProperty("--magnetic-y", `${limit(nearest.dy * force)}px`);
+    };
+    const queueMove = (event) => {
+      pointerEvent = event;
+      if (pointerFrame) return;
+      pointerFrame = window.requestAnimationFrame(() => {
+        pointerFrame = 0;
+        if (pointerEvent) move(pointerEvent);
+      });
+    };
+    window.addEventListener("pointermove", queueMove, { passive: true });
+    window.addEventListener("blur", reset);
+    document.documentElement.addEventListener("pointerleave", reset);
+    return () => {
+      reset();
+      window.cancelAnimationFrame(pointerFrame);
+      window.removeEventListener("pointermove", queueMove);
+      window.removeEventListener("blur", reset);
+      document.documentElement.removeEventListener("pointerleave", reset);
+    };
   }, []);
 
   useEffect(() => {
@@ -125,12 +597,9 @@ function App() {
           </a>
 
           <nav className={`nav-links ${mobileNavOpen ? "is-open" : ""}`} id="mainNav">
-            <a href="#about" onClick={() => setMobileNavOpen(false)}>About</a>
-            <a href="#coding" onClick={() => setMobileNavOpen(false)}>Coding</a>
-            <a href="#experience" onClick={() => setMobileNavOpen(false)}>Experience</a>
-            <a href="#tech-stack" onClick={() => setMobileNavOpen(false)}>Toolkit</a>
-            <a href="#personalSpaceLayout" onClick={() => setMobileNavOpen(false)}>3D Space</a>
-            <a href="#contact" onClick={() => setMobileNavOpen(false)}>Contact</a>
+            {[['about','About'],['coding','Coding'],['experience','Experience'],['tech-stack','Toolkit'],['personalSpaceLayout','3D Space'],['contact','Contact']].map(([id, label]) => (
+              <a key={id} href={`#${id}`} className={activeNav === id ? "is-origin-active" : ""} aria-current={activeNav === id ? "location" : undefined} onClick={() => setMobileNavOpen(false)}>{label}</a>
+            ))}
           </nav>
 
           <div className="nav-actions">
@@ -151,11 +620,7 @@ function App() {
               ))}
             </div>
 
-            <button
-              type="button"
-              className="nav-room-pill"
-              onClick={() => setRoomModalOpen(true)}
-            >
+            <button type="button" className="nav-room-pill" onClick={() => setRoomModalOpen(true)}>
               <span className="pulse-dot" /> 3D Room
             </button>
 
@@ -191,9 +656,9 @@ function App() {
               </div>
 
               <h1>
-                Rama Putra
+                <LetterScramble text="Rama Putra" />
                 <br />
-                <em>Junior Programmer.</em>
+                <em className="hero-role-line"><LetterScramble text="Junior" delay={300} /> <LetterScramble text="Programmer." delay={600} /></em>
               </h1>
 
               <p className="hero-text">
@@ -205,11 +670,7 @@ function App() {
                 <a href="#coding" className="btn-primary-glow">
                   Explore my work <span>↗</span>
                 </a>
-                <button
-                  type="button"
-                  className="btn-glass"
-                  onClick={() => setRoomModalOpen(true)}
-                >
+                <button type="button" className="btn-glass" onClick={() => setRoomModalOpen(true)}>
                   Enter 3D Bedroom <span>◈</span>
                 </button>
                 <a href="#experience" className="text-link">
@@ -218,9 +679,6 @@ function App() {
               </div>
             </motion.div>
 
-            <div className="hero-visual-col">
-              <Hero3DCanvas accentColor={activeTheme.color} showHud={false} />
-            </div>
 
           </div>
 
