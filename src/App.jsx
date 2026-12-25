@@ -680,7 +680,7 @@ function App() {
             </motion.div>
 
             <div className="hero-visual-col">
-              <CeramicRobot />
+              <CeramicRobot onTalk={() => { window.location.href = "/ai-twin"; }} />
             </div>
           </div>
 
@@ -1064,6 +1064,9 @@ function App() {
                 >
                   Explore Interactive Bedroom (Fullscreen) <span>↗</span>
                 </button>
+                <a className="btn-glass ai-twin-main-link" href="/ai-twin">
+                  Talk to my AI twin <span>↗</span>
+                </a>
               </div>
             </div>
 

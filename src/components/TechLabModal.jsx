@@ -577,7 +577,14 @@ export default function TechLabModal({ activeTechId, onSelectTech, onClose }) {
               ))}
             </div>
 
-            <div className="techlab-stage">{LabComponent && <LabComponent />}</div>
+            <div className="techlab-stage">
+              {LabComponent ? <LabComponent /> : (
+                <div className="techlab-placeholder">
+                  <h4>{activeTech.name}</h4>
+                  <p>This tool is part of the project toolkit. A live interactive lab can be added here later.</p>
+                </div>
+              )}
+            </div>
           </motion.div>
         </motion.div>
       )}

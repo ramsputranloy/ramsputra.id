@@ -17,6 +17,12 @@ import threeIcon from "../../assets/ThreeJS.png";
 import nodeIcon from "../../assets/NodeJS.svg";
 import viteIcon from "../../assets/vite.svg";
 import tailwindIcon from "../../assets/Tailwind.svg";
+import expressIcon from "../../assets/expressjs.svg";
+import geminiIcon from "../../assets/gemini.svg";
+import gitIcon from "../../assets/git.svg";
+import githubIcon from "../../assets/github.svg";
+import vercelIcon from "../../assets/vercel.svg";
+import webglIcon from "../../assets/webgl.svg";
 
 export const ASSETS = {
   wajah: wajahImg,
@@ -124,6 +130,12 @@ export const TECH_STACK = [
   { id: "nodejs", name: "Node.js", tag: "RUNTIME", icon: nodeIcon, color: "#68a063" },
   { id: "vite", name: "Vite", tag: "BUILD TOOL", icon: viteIcon, color: "#bd34fe" },
   { id: "tailwind", name: "Tailwind CSS", tag: "UTILITY CSS", icon: tailwindIcon, color: "#38bdf8" },
+  { id: "express", name: "Express.js", tag: "BACKEND API", icon: expressIcon, color: "#ffffff" },
+  { id: "gemini", name: "Google Gemini API", tag: "AI ENGINE", icon: geminiIcon, color: "#8ab4f8" },
+  { id: "git", name: "Git", tag: "VERSION CONTROL", icon: gitIcon, color: "#f05032" },
+  { id: "github", name: "GitHub", tag: "CODE HOSTING", icon: githubIcon, color: "#ffffff" },
+  { id: "vercel", name: "Vercel", tag: "DEPLOYMENT", icon: vercelIcon, color: "#ffffff" },
+  { id: "webgl", name: "WebGL", tag: "GPU RENDERING", icon: webglIcon, color: "#ffffff" },
 ];
 
 export const PERSONAL_CONTACTS = [

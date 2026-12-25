@@ -35,14 +35,40 @@ function RobotFallback() {
   );
 }
 
-export default function CeramicRobot() {
+export default function CeramicRobot({ onTalk } = {}) {
   const mountRef = useRef(null);
   const actionRef = useRef(null);
   const pressCount = useRef(0);
   const [unavailable, setUnavailable] = useState(false);
   const [reaction, setReaction] = useState(null);
+  const [showTalk, setShowTalk] = useState(false);
+
+  const playRobotSfx = () => {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const context = new AudioContext();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(520, context.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(780, context.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.0001, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.07, context.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.18);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.2);
+      oscillator.addEventListener("ended", () => context.close(), { once: true });
+    } catch {
+      // Audio is optional and can be unavailable in some browsers.
+    }
+  };
 
   const interact = () => {
+    playRobotSfx();
+    setShowTalk(true);
     const types = ["wave", "nod", "spin"];
     const messages = ["Robot melambaikan tangan.", "Robot mengangguk.", "Robot berputar."];
     const index = pressCount.current % types.length;
@@ -288,6 +314,11 @@ export default function CeramicRobot() {
         aria-label="Ajak robot berinteraksi"
         onClick={interact}
       />
+      {onTalk && showTalk && (
+        <button type="button" className="ceramic-talk-button" onClick={onTalk}>
+          Talk to my AI twin <span>↗</span>
+        </button>
+      )}
       <span className="ceramic-status" role="status" aria-live="polite">
         {reaction && <span key={reaction.count}>{reaction.message}</span>}
       </span>
