@@ -180,6 +180,23 @@ export default function WeatherAndTerminal({
     const pushEntry = (type, text) => {
       const id = nextIdRef.current++;
       setEntries((prev) => [...prev, { id, type, text }]);
+      return id;
+    };
+
+    const typeEntry = (type, text, onDone) => {
+      const id = pushEntry(type, "");
+      let index = 0;
+      const timer = window.setInterval(() => {
+        index += 1;
+        setEntries((prev) => prev.map((entry) => (
+          entry.id === id ? { ...entry, text: text.slice(0, index) } : entry
+        )));
+        if (index >= text.length) {
+          window.clearInterval(timer);
+          onDone?.();
+        }
+      }, 18);
+      return timer;
     };
 
     if (aiMode) {
@@ -194,7 +211,10 @@ export default function WeatherAndTerminal({
       }
       const localAnswer = AI_SHORTCUTS.find((shortcut) => shortcut.message === trimmed)?.answer;
       if (localAnswer) {
-        pushEntry("response", `ramsss: ${localAnswer}`);
+        setAiBusy(true);
+        window.setTimeout(() => {
+          typeEntry("response", `ramsss: ${localAnswer}`, () => setAiBusy(false));
+        }, 800);
         return;
       }
       if (aiRequestRef.current) {
@@ -215,16 +235,21 @@ export default function WeatherAndTerminal({
           if (!res.ok) throw new Error("Request failed");
           const data = await res.json();
           if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("Empty reply");
-          if (aiRequestRef.current === controller) pushEntry("response", `ramsss: ${data.reply}`);
+          if (aiRequestRef.current === controller) {
+            typeEntry("response", `ramsss: ${data.reply}`, () => setAiBusy(false));
+          }
         })
         .catch(() => {
-          if (aiRequestRef.current === controller) pushEntry("error", "ramsss: Unable to reply right now. Please try again.");
+          if (aiRequestRef.current === controller) {
+            pushEntry("error", "ramsss: Unable to reply right now. Please try again.");
+            setAiBusy(false);
+          }
         })
         .finally(() => {
           window.clearTimeout(timeout);
           if (aiRequestRef.current === controller) {
             aiRequestRef.current = null;
-            setAiBusy(false);
+            if (aiRequestRef.current !== controller) setAiBusy(false);
           }
         });
       return;
