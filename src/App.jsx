@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import stormBackground from "../assets/metal-human.mp4";
 import AutographCanvas from "./components/AutographCanvas";
-import Hero3DCanvas from "./components/Hero3DCanvas";
+import CeramicRobot from "./components/CeramicRobot";
 import InteractiveRoom3D from "./components/InteractiveRoom3D";
 import TechLabModal from "./components/TechLabModal";
 import TiltCard from "./components/TiltCard";
@@ -679,7 +679,9 @@ function App() {
               </div>
             </motion.div>
 
-
+            <div className="hero-visual-col">
+              <CeramicRobot />
+            </div>
           </div>
 
           {/* HERO INFO BENTO STRIP */}
