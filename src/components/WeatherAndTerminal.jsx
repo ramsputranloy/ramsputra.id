@@ -21,6 +21,18 @@ const WEATHER_DESC = {
   95: "Thunderstorm",
 };
 
+const CHAT_ENDPOINT = import.meta.env.DEV
+  ? "http://localhost:3000/api/chat"
+  : "https://b4ckend.vercel.app/api/chat";
+const AI_SHORTCUTS = [
+  { label: "exit", message: "exit" },
+  { label: "About Rama", message: "Who is Rama Putra, the owner of this portfolio?", answer: "Rama Putra is from Manado, Indonesia. His interests include visual design, multimedia production, web development, and 3D graphics." },
+  { label: "Work", message: "Where has Rama Putra worked and what is his role?", answer: "Rama's portfolio lists experience at alphacast.id as a Camera Operator (Master and Gimbal), including visual production, framing, and creative collaboration." },
+  { label: "Skills", message: "What are Rama Putra's skills?", answer: "Rama's portfolio highlights visual design, multimedia production, web development, and 3D graphics." },
+  { label: "Projects", message: "What projects are in Rama Putra's portfolio?", answer: "Rama's listed projects include a school project website (projectportofoliosos.netlify.app) and Outline Studio (outlinestudioportofolio.netlify.app)." },
+  { label: "Contact", message: "How can I contact Rama Putra?", answer: "Visit the Contact section of this website for Rama's contact details." },
+];
+
 function toMinutes(hhmm) {
   const [h, m] = hhmm.split(":").map(Number);
   return h * 60 + m;
@@ -141,6 +153,9 @@ export default function WeatherAndTerminal({
   const [inputVal, setInputVal] = useState("");
   const [history, setHistory] = useState([]);
   const [historyIdx, setHistoryIdx] = useState(0);
+  const [aiMode, setAiMode] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const aiRequestRef = useRef(null);
   const terminalBodyRef = useRef(null);
   const nextIdRef = useRef(3);
 
@@ -148,7 +163,9 @@ export default function WeatherAndTerminal({
     if (terminalBodyRef.current) {
       terminalBodyRef.current.scrollTop = terminalBodyRef.current.scrollHeight;
     }
-  }, [entries]);
+  }, [entries, aiBusy]);
+
+  useEffect(() => () => aiRequestRef.current?.abort(), []);
 
   const runCommand = (rawCmd) => {
     const trimmed = rawCmd.trim();
@@ -165,6 +182,54 @@ export default function WeatherAndTerminal({
       setEntries((prev) => [...prev, { id, type, text }]);
     };
 
+    if (aiMode) {
+      pushEntry("command", `you:~$ ${trimmed}`);
+      if (cmd === "exit" || cmd === "/exit") {
+        aiRequestRef.current?.abort();
+        aiRequestRef.current = null;
+        setAiBusy(false);
+        setAiMode(false);
+        pushEntry("muted", "ramsss session ended.");
+        return;
+      }
+      const localAnswer = AI_SHORTCUTS.find((shortcut) => shortcut.message === trimmed)?.answer;
+      if (localAnswer) {
+        pushEntry("response", `ramsss: ${localAnswer}`);
+        return;
+      }
+      if (aiRequestRef.current) {
+        pushEntry("muted", "ramsss is still replying. Please wait or type exit.");
+        return;
+      }
+      const controller = new AbortController();
+      aiRequestRef.current = controller;
+      setAiBusy(true);
+      const timeout = window.setTimeout(() => controller.abort(), 30000);
+      fetch(CHAT_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: trimmed }),
+        signal: controller.signal,
+      })
+        .then(async (res) => {
+          if (!res.ok) throw new Error("Request failed");
+          const data = await res.json();
+          if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("Empty reply");
+          if (aiRequestRef.current === controller) pushEntry("response", `ramsss: ${data.reply}`);
+        })
+        .catch(() => {
+          if (aiRequestRef.current === controller) pushEntry("error", "ramsss: Unable to reply right now. Please try again.");
+        })
+        .finally(() => {
+          window.clearTimeout(timeout);
+          if (aiRequestRef.current === controller) {
+            aiRequestRef.current = null;
+            setAiBusy(false);
+          }
+        });
+      return;
+    }
+
     if (cmd === "clear") {
       setEntries([]);
       return;
@@ -172,11 +237,18 @@ export default function WeatherAndTerminal({
 
     pushEntry("command", `rama@putra:~$ ${trimmed}`);
 
+    if (cmd === "ai") {
+      setAiMode(true);
+      pushEntry("response", "ramsss connected. Type your message to chat with my ai twin. Type exit to return to the terminal.");
+      return;
+    }
+
     if (cmd === "help") {
       pushEntry(
         "response",
         [
           "AVAILABLE COMMANDS:",
+          "ai          Start a chat with ramsss",
           "about       Learn about me",
           "whoami      Know who I am",
           "skills      Explore my skills",
@@ -349,7 +421,7 @@ export default function WeatherAndTerminal({
     }
   };
 
-  const quickCommands = ["help", "fastfetch", "weather", "3d", "theme", "contact"];
+  const quickCommands = ["ai", "help", "fastfetch", "weather", "3d", "theme", "contact"];
 
   return (
     <section className="section weather-terminal-section" id="weather-layout">
@@ -439,6 +511,7 @@ export default function WeatherAndTerminal({
                 </pre>
               );
             })}
+            {aiBusy && <pre className="terminal-line terminal-muted" role="status">ramsss is thinking...</pre>}
           </div>
 
           <form
@@ -450,8 +523,8 @@ export default function WeatherAndTerminal({
             }}
           >
             <label htmlFor="terminalInput">
-              <span className="terminal-user">rama</span>
-              <span className="terminal-symbol">@putra:~$</span>
+              <span className="terminal-user">{aiMode ? "you" : "rama"}</span>
+              <span className="terminal-symbol">{aiMode ? ":~$" : "@putra:~$"}</span>
             </label>
             <input
               id="terminalInput"
@@ -459,7 +532,7 @@ export default function WeatherAndTerminal({
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="type a command..."
+              placeholder={aiMode ? "Message ramsss..." : "type a command..."}
               autoComplete="off"
               spellCheck={false}
             />
@@ -467,14 +540,15 @@ export default function WeatherAndTerminal({
         </div>
 
         <div className="terminal-quick-chips">
-          {quickCommands.map((qc) => (
+          {(aiMode ? AI_SHORTCUTS : quickCommands.map((qc) => ({ label: qc === "ai" ? "AI" : qc, message: qc }))).map((shortcut) => (
             <button
-              key={qc}
+              key={shortcut.label}
               type="button"
               className="terminal-chip"
-              onClick={() => runCommand(qc)}
+              disabled={aiMode && aiBusy && shortcut.message !== "exit"}
+              onClick={() => runCommand(shortcut.message)}
             >
-              {qc}
+              {shortcut.label}
             </button>
           ))}
         </div>
