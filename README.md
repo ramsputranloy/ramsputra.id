@@ -1,113 +1,102 @@
 # Rama Putra — Interactive 3D Portfolio
 
-An interactive personal portfolio website for Rama Putra, built to present development skills, projects, experience, contact information, and creative experiments in a modern 3D interface.
+Portfolio personal interaktif milik Rama Putra yang menggabungkan profil, karya, pengalaman, teknologi, ruang 3D, dan AI Twin.
 
-The site combines a dark cinematic visual style with responsive layouts, smooth reveal animations, interactive cards, WebGL scenes, and lightweight interface effects.
+## Fitur
 
-## Highlights
+- Hero interaktif berbasis Three.js/WebGL.
+- Profil, proyek, pengalaman kerja, pendidikan, dan kontak.
+- Halaman AI Twin di `/ai-twin` dengan robot 3D dan chat.
+- Terminal `ramsss@ai`; pertanyaan portfolio dijawab lokal dan pertanyaan umum diteruskan ke Gemini melalui backend.
+- Interactive 3D Bedroom yang dapat dieksplorasi.
+- Tools & Technologies dengan kartu contoh kode, copy, dan See more.
+- Autograph video, weather panel, tilt card, modal, speech bubble, efek suara, dan responsive layout.
 
-- Interactive 3D hero object with drag-to-orbit and morph interactions.
-- Interactive 3D room experience.
-- Development and technology showcase sections.
-- Project, experience, education, and contact sections.
-- Interactive weather and terminal interface.
-- 3D tilt cards and magnetic-style interactions.
-- Text scramble and scroll reveal effects.
-- Responsive layouts for desktop, tablet, and mobile.
-- Video-based atmospheric background.
-- Reduced-motion support for accessibility.
+## Teknologi
 
-## Tech stack
+HTML5 · CSS3 · JavaScript · React 19 · Vite · Three.js · WebGL · Framer Motion · Express.js · Google Gemini API · Git · GitHub · Vercel
 
-- React 19
-- Vite
-- Three.js
-- Framer Motion
-- JavaScript and CSS
-- HTML5 video and Canvas APIs
+## Struktur proyek
 
-## Getting started
+```text
+Website utama/
+├── src/
+│   ├── components/          Komponen React, UI, robot, terminal, dan 3D
+│   ├── data/                Data portfolio dan contoh kode teknologi
+│   ├── App.jsx              Layout utama portfolio
+│   ├── AITwinPage.jsx       Halaman AI Twin
+│   ├── main.jsx             Entry point React
+│   └── portfolio.css        Styling utama dan responsive layout
+├── assets/                  Gambar, ikon, font, dan video autograph
+├── public/                  File statis
+├── backend/                 Backend Express lokal (repo terpisah)
+├── vercel.json              Rewrite SPA untuk route `/ai-twin`
+└── package.json             Dependency dan script frontend
+```
 
-### Requirements
+## Menjalankan frontend
 
-- Node.js 18 or newer
-- npm
-
-### Installation
+Persyaratan: Node.js 18+ dan npm.
 
 ```bash
 npm install
-```
-
-### Run locally
-
-```bash
 npm run dev
 ```
 
-Vite will show the local URL in the terminal, usually `http://localhost:5173`.
-
-### Production build
+Build production:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## Available scripts
+## Menjalankan backend AI lokal
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Starts the development server with hot reload. |
-| `npm run build` | Creates the production build in `dist/`. |
-| `npm run preview` | Serves the production build locally. |
-| `npm run lint` | Runs ESLint across the project. |
-
-## Project structure
-
-```text
-src/
-├─ components/       Reusable React and 3D components
-├─ data/             Portfolio content and configuration
-├─ App.jsx           Main application layout and interactions
-├─ portfolio.css     Global styling and responsive rules
-└─ main.jsx          React application entry point
-
-public/              Static files served without bundling
-assets/              Imported media and project assets
-dist/                Generated production output
+```bash
+cd backend
+npm install
+npm start
 ```
 
-## Main components
+Buat `backend/.env`:
 
-- `Hero3DCanvas.jsx` — interactive Three.js hero scene.
-- `InteractiveRoom3D.jsx` — interactive 3D room experience.
-- `TechLabModal.jsx` — 3D technical lab modal.
-- `TiltCard.jsx` — reusable pointer-based 3D card tilt.
-- `WeatherAndTerminal.jsx` — weather panel and simulated terminal interface.
-- `AutographCanvas.jsx` — canvas-based autograph presentation.
+```env
+GEMINI_API_KEY=isi_api_key_gemini_anda
+PORT=3000
+```
+
+Jangan commit `.env` atau `node_modules`; pastikan keduanya ada di `.gitignore`.
 
 ## Deployment
 
-The project can be deployed to Vercel, Netlify, or another static hosting provider.
+Frontend dan backend dideploy sebagai project/repository terpisah di Vercel.
 
-Recommended settings:
+Frontend:
 
 ```text
 Build command: npm run build
-Publish directory: dist
+Output directory: dist
 ```
 
-Use relative asset paths such as `/assets/file-name.ext` so the same build works on localhost and production hosting.
+Untuk backend, tambahkan `GEMINI_API_KEY` di Vercel → Project Settings → Environment Variables. Jangan menaruh API key di source code atau frontend.
 
-## Performance notes
+## Git workflow
 
-The portfolio includes WebGL scenes and a video background, so the production bundle can be relatively large. Compress large media, use appropriately sized assets for mobile, simplify WebGL scenes outside the viewport, and test on a mid-range mobile device before deployment.
+```bash
+git add .
+git commit -m "Update portfolio website"
+git push origin main
+```
 
-## Customization
+## File penting untuk kustomisasi
 
-Portfolio text, projects, social links, and technology data are primarily stored in `src/data/portfolioData.js`. Visual design, responsive breakpoints, animations, and layout rules are maintained in `src/portfolio.css`.
+- `src/data/portfolioData.js` — profil, proyek, pengalaman, dan teknologi.
+- `src/data/techCodeExamples.js` — contoh kode kartu teknologi.
+- `src/portfolio.css` — layout, warna, animasi, dan responsive rules.
+- `src/components/CeramicRobot.jsx` — model dan interaksi robot.
+- `src/AITwinPage.jsx` dan `src/components/AITwinPanel.*` — halaman AI Twin.
+- `src/components/WeatherAndTerminal.jsx` — terminal dan integrasi chat.
 
-## License and assets
+## Catatan
 
-This is a personal portfolio project. Ensure that third-party models, sprites, images, video, fonts, and other assets are used according to their individual licenses. Add attribution where required before publishing commercially.
+Website menggunakan WebGL, animasi, gambar besar, dan video autograph. Gunakan aset terkompresi dan uji pada perangkat mobile sebelum deployment. Pastikan semua aset pihak ketiga digunakan sesuai lisensinya.

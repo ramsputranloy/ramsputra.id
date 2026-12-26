@@ -269,11 +269,11 @@ export default function WeatherAndTerminal({
 
     if (cmd === "ai") {
       setAiMode(true);
-      const linkId = pushEntry("muted", "linking to ramsss@ai ....");
+      const linkId = pushEntry("muted", "conecting to ramsss@ai ....");
       linkTimerRef.current = window.setTimeout(() => {
         setEntries((prev) => prev.map((entry) => entry.id === linkId
-          ? { ...entry, text: "linking to ramsss@ai .... linked" } : entry));
-        pushEntry("response", "ai mode ~ ask ramsss, my ai twin anything. exit to leave ai mode.");
+          ? { ...entry, text: "connecting to ramsss@ai .... connected" } : entry));
+        pushEntry("response", "ai mode activated ~ Ask anything with my ai twin  .");
       }, 900);
       return;
     }
@@ -568,7 +568,7 @@ export default function WeatherAndTerminal({
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={aiMode ? "Message ramsss@ai..." : "type a command..."}
+              placeholder={aiMode ? "" : "type a command..."}
               autoComplete="off"
               spellCheck={false}
             />
