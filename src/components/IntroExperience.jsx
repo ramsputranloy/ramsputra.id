@@ -70,11 +70,7 @@ export default function IntroExperience({ onComplete }) {
                 exit={{ opacity: 0, scale: 1.08 }}
                 transition={{ duration: 0.5 }}
               >
-                <AutographCanvas
-                  src={ASSETS.autographVideo}
-                  loop={false}
-                  className="intro-autograph-canvas"
-                />
+                <AutographCanvas src={ASSETS.autographVideo} loop={false} className="intro-autograph-canvas" />
                 <span className="intro-sub-caption">
                   {choice === "yes"
                     ? "Initializing kinetic & 3D experience..."

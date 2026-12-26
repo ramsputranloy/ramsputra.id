@@ -64,7 +64,7 @@ h4,
   background:
     radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.08), transparent 45%),
     radial-gradient(circle at 80% 75%, rgba(168, 85, 247, 0.08), transparent 45%),
-    rgba(6, 7, 12, 0.34);
+    rgba(9, 11, 17, 0.96);
 }
 
 .site-video-background {
@@ -76,7 +76,7 @@ h4,
   object-fit: cover;
   pointer-events: none;
   filter: brightness(0.42) saturate(0.86);
-  background: #080a12;
+  background: #090b11;
 }
 
 .cursor-spotlight {
@@ -321,7 +321,7 @@ h4,
 }
 
 .intro-autograph-canvas {
-  width: min(360px, 78vw);
+  width: min(410px, 82vw);
   height: auto;
   display: block;
   background: transparent;
@@ -1642,6 +1642,9 @@ h2 {
   gap: 18px;
 }
 
+.tech-see-more-wrap { display: flex; justify-content: center; margin-top: 24px; }
+.tech-see-more { padding: 11px 18px; }
+
 @media (max-width: 760px) {
   .development-object {
     grid-template-columns: 1fr;
@@ -2285,6 +2288,12 @@ h2 {
   font-size: 12px;
 }
 
+.terminal-ai-name {
+  color: #5eead4;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(45, 212, 191, .28);
+}
+
 .terminal-line {
   white-space: pre-wrap;
   word-break: break-word;
@@ -2451,8 +2460,36 @@ h2 {
 }
 
 .personal-space-autograph-mini {
-  width: 120px;
+  width: 140px;
   flex-shrink: 0;
+}
+
+.personal-space-3d-column { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.space-autograph-above-room {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 112px;
+  padding: 8px 16px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 18px;
+  background: rgba(10, 13, 22, .58);
+}
+.space-autograph-above-room::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(96,165,250,.12), transparent 65%);
+}
+.space-autograph-above-room .space-autograph-canvas { position: relative; z-index: 1; width: min(260px, 72%); }
+/* Keep the 3D room as its own separate panel below the autograph. */
+.space-autograph-above-room + .personal-space-inline-3d { position: relative; }
+/* legacy placement guard */
+.space-autograph-above-room {
+  display: grid;
+  place-items: center;
 }
 
 .autograph-transparent-canvas {
@@ -3164,13 +3201,26 @@ body { text-rendering: optimizeLegibility; }
 
 @media (max-width: 460px) {
   .section { padding-left: 14px; padding-right: 14px; }
-  .hero-bento-grid, .tech-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-bento-grid { grid-template-columns: minmax(0, 1fr); }
   .hero-bento-card:last-child { grid-column: auto; }
   .hero-bento-card { min-height: auto; }
   .hero-actions { display: grid; grid-template-columns: 1fr 1fr; }
   .hero-actions .text-link { grid-column: 1 / -1; justify-self: start; }
   .hero-actions .btn-primary-glow, .hero-actions .btn-glass { padding: 10px 12px; font-size: 12px; }
-  .tech-card-btn { min-height: 108px; }
   .coding-image-frame { height: 205px; }
   .mosaic-pet-anchor { min-height: 126px; }
+}
+
+@media (max-width: 760px) {
+  .tech-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tech-grid .tech-card { min-width: 0; aspect-ratio: 1; padding: 0; }
+  .tech-grid .tech-card-btn {
+    width: 100%; height: 100%; min-height: 0; padding: clamp(10px, 3vw, 18px);
+    justify-content: center; gap: clamp(6px, 2vw, 12px);
+  }
+  .tech-grid .tech-icon-wrap { width: clamp(32px, 10vw, 48px); height: clamp(32px, 10vw, 48px); padding: 7px; }
+  .tech-grid .tech-card-btn h3 { font-size: clamp(13px, 3.6vw, 18px); line-height: 1.2; overflow-wrap: anywhere; }
+  .tech-grid .tech-card-bottom { flex-wrap: wrap; gap: 3px 8px; }
+  .tech-grid .tech-card-tag { font-size: 9px; letter-spacing: .7px; }
+  .tech-grid .tech-try-pill { font-size: 10px; }
 }

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
-import stormBackground from "../assets/metal-human.mp4";
 import AutographCanvas from "./components/AutographCanvas";
 import CeramicRobot from "./components/CeramicRobot";
+import FestiveFrame from "./components/FestiveFrame";
 import InteractiveRoom3D from "./components/InteractiveRoom3D";
-import TechLabModal from "./components/TechLabModal";
+import TechLabModal from "./components/CodeTechModal";
 import TiltCard from "./components/TiltCard";
 import WeatherAndTerminal from "./components/WeatherAndTerminal";
 import {
@@ -345,6 +345,7 @@ function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [activeNav, setActiveNav] = useState("home");
   const [activeTechId, setActiveTechId] = useState(null);
+  const [showAllTech, setShowAllTech] = useState(false);
   const [roomModalOpen, setRoomModalOpen] = useState(false);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
   const [flagMobileActive, setFlagMobileActive] = useState(false);
@@ -571,17 +572,6 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <video
-        className="site-video-background"
-        src={stormBackground}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-hidden="true"
-      />
-
       {/* AMBIENT VIGNETTE + CURSOR SPOTLIGHT */}
       <div className="bg-atmosphere" aria-hidden="true" />
       <div className="cursor-spotlight" aria-hidden="true" />
@@ -673,9 +663,6 @@ function App() {
                 <button type="button" className="btn-glass" onClick={() => setRoomModalOpen(true)}>
                   Enter 3D Bedroom <span>◈</span>
                 </button>
-                <a href="#experience" className="text-link">
-                  My experience ↓
-                </a>
               </div>
             </motion.div>
 
@@ -730,6 +717,7 @@ function App() {
         {/* ABOUT ME */}
         <motion.section id="about" className="section about-section" {...sectionMotion}>
           <TiltCard className="glass-panel about-profile-card" maxTilt={8}>
+            <FestiveFrame />
             <div className="about-photo-wrap">
               <img src={ASSETS.wajah} alt="Rama Putra" />
               <div className="about-photo-badge">
@@ -930,19 +918,19 @@ function App() {
             </div>
             <p className="section-note">
               Technologies I use to build, design, and bring creative ideas to life.
-              Click any card to launch its live interactive lab.
+              Click any card to explore a code example.
             </p>
           </div>
 
           <div className="tech-category-head">
             <p className="tech-category-label">01 / DEVELOPMENT</p>
             <span className="tech-category-hint">
-              <span className="pulse-dot" /> SELECT A CARD TO TEST LIVE
+              <span className="pulse-dot" /> SELECT A CARD TO VIEW CODE
             </span>
           </div>
 
           <div className="tech-grid" role="tablist" aria-label="Interactive tech stack">
-            {TECH_STACK.map((tech) => (
+            {(showAllTech ? TECH_STACK : TECH_STACK.slice(0, 6)).map((tech) => (
               <TiltCard
                 key={tech.id}
                 className="glass-panel tech-card"
@@ -961,12 +949,19 @@ function App() {
                   <h3>{tech.name}</h3>
                   <div className="tech-card-bottom">
                     <span className="tech-card-tag">{tech.tag}</span>
-                    <span className="tech-try-pill">Try Live ↗</span>
+                    <span className="tech-try-pill">View Code ↗</span>
                   </div>
                 </button>
               </TiltCard>
             ))}
           </div>
+          {TECH_STACK.length > 6 && (
+            <div className="tech-see-more-wrap">
+              <button type="button" className="btn-glass tech-see-more" onClick={() => setShowAllTech((current) => !current)}>
+                {showAllTech ? "Show less" : "See more"} <span>{showAllTech ? "↑" : "↓"}</span>
+              </button>
+            </div>
+          )}
         </motion.section>
 
         {/* PERSONAL CONTACT */}
@@ -1047,13 +1042,6 @@ function App() {
                     <h3>3D Interactive Bedroom</h3>
                     <p>Explore my personal 3D environment in full immersion.</p>
                   </div>
-                  <div className="personal-space-autograph-mini">
-                    <AutographCanvas
-                      src={ASSETS.autographVideo}
-                      loop={true}
-                      className="space-autograph-canvas"
-                    />
-                  </div>
                 </div>
 
                 <button
@@ -1070,12 +1058,17 @@ function App() {
               </div>
             </div>
 
-            <div className="personal-space-inline-3d glass-panel">
-              <InteractiveRoom3D
-                mode="inline"
-                isOpen={!roomModalOpen}
-                onJumpToSection={handleJumpToSection}
-              />
+            <div className="personal-space-3d-column">
+              <div className="space-autograph-above-room">
+                <AutographCanvas src={ASSETS.autographVideo} loop={true} className="space-autograph-canvas" />
+              </div>
+              <div className="personal-space-inline-3d glass-panel">
+                <InteractiveRoom3D
+                  mode="inline"
+                  isOpen={!roomModalOpen}
+                  onJumpToSection={handleJumpToSection}
+                />
+              </div>
             </div>
           </div>
         </motion.section>

@@ -156,6 +156,7 @@ export default function WeatherAndTerminal({
   const [aiMode, setAiMode] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
   const aiRequestRef = useRef(null);
+  const linkTimerRef = useRef(0);
   const terminalBodyRef = useRef(null);
   const nextIdRef = useRef(3);
 
@@ -165,7 +166,10 @@ export default function WeatherAndTerminal({
     }
   }, [entries, aiBusy]);
 
-  useEffect(() => () => aiRequestRef.current?.abort(), []);
+  useEffect(() => () => {
+    aiRequestRef.current?.abort();
+    window.clearTimeout(linkTimerRef.current);
+  }, []);
 
   const runCommand = (rawCmd) => {
     const trimmed = rawCmd.trim();
@@ -195,30 +199,31 @@ export default function WeatherAndTerminal({
           window.clearInterval(timer);
           onDone?.();
         }
-      }, 18);
+      }, 5);
       return timer;
     };
 
     if (aiMode) {
       pushEntry("command", `you:~$ ${trimmed}`);
       if (cmd === "exit" || cmd === "/exit") {
+        window.clearTimeout(linkTimerRef.current);
         aiRequestRef.current?.abort();
         aiRequestRef.current = null;
         setAiBusy(false);
         setAiMode(false);
-        pushEntry("muted", "ramsss session ended.");
+        pushEntry("muted", "ramsss@ai session ended.");
         return;
       }
       const localAnswer = AI_SHORTCUTS.find((shortcut) => shortcut.message === trimmed)?.answer;
       if (localAnswer) {
         setAiBusy(true);
         window.setTimeout(() => {
-          typeEntry("response", `ramsss: ${localAnswer}`, () => setAiBusy(false));
+          typeEntry("response", `ramsss@ai: ${localAnswer}`, () => setAiBusy(false));
         }, 800);
         return;
       }
       if (aiRequestRef.current) {
-        pushEntry("muted", "ramsss is still replying. Please wait or type exit.");
+        pushEntry("muted", "ramsss@ai is still replying. Please wait or type exit.");
         return;
       }
       const controller = new AbortController();
@@ -236,12 +241,12 @@ export default function WeatherAndTerminal({
           const data = await res.json();
           if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("Empty reply");
           if (aiRequestRef.current === controller) {
-            typeEntry("response", `ramsss: ${data.reply}`, () => setAiBusy(false));
+            typeEntry("response", `ramsss@ai: ${data.reply}`, () => setAiBusy(false));
           }
         })
         .catch(() => {
           if (aiRequestRef.current === controller) {
-            pushEntry("error", "ramsss: Unable to reply right now. Please try again.");
+            pushEntry("error", "ramsss@ai: Unable to reply right now. Please try again.");
             setAiBusy(false);
           }
         })
@@ -264,7 +269,12 @@ export default function WeatherAndTerminal({
 
     if (cmd === "ai") {
       setAiMode(true);
-      pushEntry("response", "ramsss connected. Type your message to chat with my ai twin. Type exit to return to the terminal.");
+      const linkId = pushEntry("muted", "linking to ramsss@ai ....");
+      linkTimerRef.current = window.setTimeout(() => {
+        setEntries((prev) => prev.map((entry) => entry.id === linkId
+          ? { ...entry, text: "linking to ramsss@ai .... linked" } : entry));
+        pushEntry("response", "ai mode ~ ask ramsss, my ai twin anything. exit to leave ai mode.");
+      }, 900);
       return;
     }
 
@@ -273,13 +283,13 @@ export default function WeatherAndTerminal({
         "response",
         [
           "AVAILABLE COMMANDS:",
-          "ai          Start a chat with ramsss",
           "about       Learn about me",
           "whoami      Know who I am",
           "skills      Explore my skills",
           "projects    Explore my projects",
           "experience  View my experience",
           "weather     Live Manado weather telemetry",
+          "ai          Start a chat with ramsss",
           "room / 3d   Launch 3D Interactive Bedroom",
           "theme <id>  Switch shader (blue|violet|emerald|amber)",
           "fastfetch   Display system information",
@@ -532,11 +542,12 @@ export default function WeatherAndTerminal({
               }
               return (
                 <pre key={entry.id} className={`terminal-line terminal-${entry.type}`}>
-                  {entry.text}
+                  {entry.text.split(/(ramsss@ai)/g).map((part, index) => part === "ramsss@ai"
+                    ? <span className="terminal-ai-name" key={index}>{part}</span> : part)}
                 </pre>
               );
             })}
-            {aiBusy && <pre className="terminal-line terminal-muted" role="status">ramsss is thinking...</pre>}
+            {aiBusy && <pre className="terminal-line terminal-muted" role="status"><span className="terminal-ai-name">ramsss@ai</span> is thinking...</pre>}
           </div>
 
           <form
@@ -557,7 +568,7 @@ export default function WeatherAndTerminal({
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={aiMode ? "Message ramsss..." : "type a command..."}
+              placeholder={aiMode ? "Message ramsss@ai..." : "type a command..."}
               autoComplete="off"
               spellCheck={false}
             />
