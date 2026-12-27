@@ -266,7 +266,21 @@ export default function CeramicRobot({ onTalk } = {}) {
       const nod = action?.type === "nod" ? envelope : 0;
       const spin = action?.type === "spin" ? envelope : 0;
       const easedSpin = progress * progress * (3 - 2 * progress);
-      eyeMat.emissiveIntensity = 3.4 + envelope * 1.8;
+      // A small, readable idle routine: look around, nod, then make a tiny wave.
+      const idlePhase = t % 12;
+      const idleLook = idlePhase >= 2 && idlePhase < 4
+        ? Math.sin((idlePhase - 2) / 2 * Math.PI) * 0.2
+        : idlePhase >= 4 && idlePhase < 6
+          ? -Math.sin((idlePhase - 4) / 2 * Math.PI) * 0.2
+          : 0;
+      const idleNod = idlePhase >= 6 && idlePhase < 8
+        ? Math.sin((idlePhase - 6) / 2 * Math.PI) * 0.13
+        : 0;
+      const idleWave = idlePhase >= 8 && idlePhase < 10
+        ? Math.sin((idlePhase - 8) / 2 * Math.PI) * 0.14
+        : 0;
+      const idleTilt = idlePhase >= 2 && idlePhase < 6 ? 0.035 : 0;
+      eyeMat.emissiveIntensity = 3.4 + Math.sin(t * 1.3) * 0.4 + envelope * 1.8;
       if (motion.matches) {
         robot.position.y = 0;
         robot.rotation.y = -0.22;
@@ -275,13 +289,14 @@ export default function CeramicRobot({ onTalk } = {}) {
         arms[1].rotation.z = 0.17 + wave * 2.1;
       } else {
         const blend = 1 - Math.exp(-dt * 5);
-        robot.position.y = Math.sin(t * 1.7) * 0.045 + spin * Math.sin(progress * Math.PI) * 0.12;
-        baseYaw = THREE.MathUtils.lerp(baseYaw, -0.22 + pointerX * 0.13, blend);
+        robot.position.y = Math.sin(t * 1.7) * 0.08 + spin * Math.sin(progress * Math.PI) * 0.12;
+        baseYaw = THREE.MathUtils.lerp(baseYaw, -0.22 + pointerX * 0.13 + idleLook, blend);
         robot.rotation.y = baseYaw + (action?.type === "spin" ? easedSpin * Math.PI * 2 : 0);
-        head.rotation.y = THREE.MathUtils.lerp(head.rotation.y, -0.24 + pointerX * 0.38, blend);
-        head.rotation.x = THREE.MathUtils.lerp(head.rotation.x, pointerY * 0.2 + nod * Math.sin(progress * Math.PI * 4) * 0.38, blend);
-        head.rotation.z = 0.12 + wave * 0.12;
-        arms[1].rotation.z = 0.17 + wave * (2.25 + Math.sin(progress * Math.PI * 8) * 0.28);
+        head.rotation.y = THREE.MathUtils.lerp(head.rotation.y, -0.24 + pointerX * 0.38 + idleLook * 0.8, blend);
+        head.rotation.x = THREE.MathUtils.lerp(head.rotation.x, pointerY * 0.2 + idleNod + nod * Math.sin(progress * Math.PI * 4) * 0.38, blend);
+        head.rotation.z = 0.12 + idleTilt + wave * 0.12;
+        arms[1].rotation.z = 0.17 + idleWave + wave * (2.25 + Math.sin(progress * Math.PI * 8) * 0.28);
+        arms[-1].rotation.z = -0.17 - idleWave * 0.35;
         const blinkPhase = (t + 0.8) % 4.6;
         const blink = blinkPhase < 0.18 ? Math.max(0.07, Math.abs(blinkPhase - 0.09) / 0.09) : 1;
         eyes.scale.y = blink * (1 - wave * 0.22);

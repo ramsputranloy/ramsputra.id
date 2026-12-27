@@ -19,10 +19,10 @@ import {
 } from "./data/portfolioData";
 
 const sectionMotion = {
-  initial: { opacity: 0, y: 36 },
+  initial: { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, amount: 0.14 },
-  transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] },
+  transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
 };
 
 function LetterScramble({ text, delay = 0 }) {
@@ -347,6 +347,10 @@ function App() {
   const [activeTechId, setActiveTechId] = useState(null);
   const [showAllTech, setShowAllTech] = useState(false);
   const [roomModalOpen, setRoomModalOpen] = useState(false);
+  const [inlineRoomActive, setInlineRoomActive] = useState(false);
+  const [roomRenderProgress, setRoomRenderProgress] = useState(0);
+  const inlineRoomRef = useRef(null);
+  const inlineRoomActiveRef = useRef(false);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
   const [flagMobileActive, setFlagMobileActive] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
@@ -400,6 +404,54 @@ function App() {
     };
   }, []);
 
+  // Keep the inline 3D room unmounted until the user approaches it.
+  useEffect(() => {
+    const target = inlineRoomRef.current;
+    if (!target || !("IntersectionObserver" in window)) {
+      setRoomRenderProgress(100);
+      inlineRoomActiveRef.current = true;
+      setInlineRoomActive(true);
+      return undefined;
+    }
+    let progressTimer;
+    let activateTimer;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) {
+        if (inlineRoomActiveRef.current) {
+          inlineRoomActiveRef.current = false;
+          setInlineRoomActive(false);
+          setRoomRenderProgress(0);
+        }
+        if (progressTimer) window.clearInterval(progressTimer);
+        if (activateTimer) window.clearTimeout(activateTimer);
+        return;
+      }
+      if (inlineRoomActiveRef.current || progressTimer) return;
+      setRoomRenderProgress(8);
+      progressTimer = window.setInterval(() => {
+        setRoomRenderProgress((current) => {
+          const next = Math.min(current + 3, 100);
+          if (next >= 100) {
+            window.clearInterval(progressTimer);
+            progressTimer = null;
+            // Give the browser a quiet frame before mounting the WebGL room.
+            activateTimer = window.setTimeout(() => {
+              inlineRoomActiveRef.current = true;
+              setInlineRoomActive(true);
+            }, 650);
+          }
+          return next;
+        });
+      }, 180);
+    }, { rootMargin: "0px", threshold: 0.12 });
+    observer.observe(target);
+    return () => {
+      observer.disconnect();
+      if (progressTimer) window.clearInterval(progressTimer);
+      if (activateTimer) window.clearTimeout(activateTimer);
+    };
+  }, []);
+
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 140,
@@ -422,34 +474,6 @@ function App() {
     updateClock();
     const timer = window.setInterval(updateClock, 1000);
     return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motionPreference.matches || !("IntersectionObserver" in window)) return;
-    const elements = Array.from(document.querySelectorAll(
-      "main .section-head, main .about-content, main .about-profile-card, main .hero-bento-card, main .coding-card, main .experience-company-banner, main .experience-photo, main .experience-details, main .tech-card, main .contact-row-card, main .weather-card, main .terminal-window, main .personal-space-feature"
-    ));
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("reveal-visible");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.08, rootMargin: "0px 0px -4% 0px" });
-    elements.forEach((element, index) => {
-      if (element.getBoundingClientRect().top < window.innerHeight) return;
-      element.style.setProperty("--reveal-delay", `${(index % 3) * 65}ms`);
-      element.classList.add("scroll-reveal");
-      observer.observe(element);
-    });
-    return () => {
-      observer.disconnect();
-      elements.forEach((element) => {
-        element.classList.remove("scroll-reveal", "reveal-visible");
-        element.style.removeProperty("--reveal-delay");
-      });
-    };
   }, []);
 
   useEffect(() => {
@@ -558,7 +582,7 @@ function App() {
   const handleJumpToSection = (selector) => {
     setRoomModalOpen(false);
     const el = document.querySelector(selector);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const handleCopy = async (text, label) => {
@@ -1062,12 +1086,20 @@ function App() {
               <div className="space-autograph-above-room">
                 <AutographCanvas src={ASSETS.autographVideo} loop={true} className="space-autograph-canvas" />
               </div>
-              <div className="personal-space-inline-3d glass-panel">
-                <InteractiveRoom3D
-                  mode="inline"
-                  isOpen={!roomModalOpen}
-                  onJumpToSection={handleJumpToSection}
-                />
+              <div ref={inlineRoomRef} className={`personal-space-inline-3d glass-panel${inlineRoomActive ? " room-is-active" : ""}`}>
+                {inlineRoomActive ? (
+                  <InteractiveRoom3D
+                    mode="inline"
+                    isOpen={!roomModalOpen}
+                    onJumpToSection={handleJumpToSection}
+                  />
+                ) : (
+                  <div className="room-lazy-placeholder" aria-label="3D room will load when nearby">
+                    <span>Rendering 3D Room</span>
+                    <strong>{roomRenderProgress}%</strong>
+                    <i><b style={{ width: `${roomRenderProgress}%` }} /></i>
+                  </div>
+                )}
               </div>
             </div>
           </div>
