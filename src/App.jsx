@@ -680,6 +680,10 @@ function App() {
                 creative problem-solving, and digital experiences.
               </p>
 
+              <p className="hero-now-line">
+                <span className="pulse-dot" /> NOW — building an AI-powered 3D portfolio
+              </p>
+
               <div className="hero-actions">
                 <a href="#coding" className="btn-primary-glow">
                   Explore my work <span>↗</span>
@@ -688,9 +692,19 @@ function App() {
                   Enter 3D Bedroom <span>◈</span>
                 </button>
               </div>
+
+              <div className="hero-quick-links" aria-label="Quick portfolio actions">
+                <a href="/ai-twin" className="engineering-chip"><span>AI</span> Talk to my twin <b>↗</b></a>
+                <a href="#tech-stack" className="engineering-chip"><span>⌘</span> View toolkit <b>↓</b></a>
+                <button type="button" className="engineering-chip" onClick={() => setRoomModalOpen(true)}><span>3D</span> Open room <b>↗</b></button>
+              </div>
             </motion.div>
 
             <div className="hero-visual-col">
+              <div className="playful-doodle doodle-star" aria-hidden="true">✦</div>
+              <div className="playful-doodle doodle-ring" aria-hidden="true" />
+              <div className="playful-doodle doodle-spark" aria-hidden="true">+</div>
+              <span className="playful-note" aria-hidden="true">drag me ↗</span>
               <CeramicRobot onTalk={() => { window.location.href = "/ai-twin"; }} />
             </div>
           </div>
@@ -769,6 +783,16 @@ function App() {
               meaningful.
             </p>
 
+            <details className="building-details">
+              <summary>Inside this project <span aria-hidden="true">+</span></summary>
+              <div className="building-details-content">
+                <p>A personal portfolio combining an interactive 3D room and an AI twin.</p>
+                <div><span>Frontend</span><strong>React · Vite · Three.js</strong></div>
+                <div><span>AI</span><strong>Gemini API · Express.js</strong></div>
+                <a href="/ai-twin">Try AI Twin ↗</a>
+              </div>
+            </details>
+
             <div className="about-cta-row">
               <a href="#experience" className="text-link">
                 Let&apos;s create something →
@@ -837,6 +861,14 @@ function App() {
                       <span key={tag}>{tag}</span>
                     ))}
                   </div>
+                  <details className="project-inspect">
+                    <summary>Inspect project <span aria-hidden="true">+</span></summary>
+                    <div>
+                      <p>Project stack</p>
+                      <ul>{proj.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
+                      <a href={proj.url} target="_blank" rel="noopener noreferrer">Visit live project ↗</a>
+                    </div>
+                  </details>
                 </div>
               </TiltCard>
             ))}
@@ -870,6 +902,14 @@ function App() {
               <p>{EXPERIENCE.role}</p>
             </div>
             <span className="exp-pill">PRODUCTION &amp; BROADCAST</span>
+          </div>
+
+          <div className="experience-storyline" aria-label="Experience story">
+            <span><b>01</b> Learn the frame</span>
+            <i />
+            <span><b>02</b> Operate with timing</span>
+            <i />
+            <span><b>03</b> Create with purpose</span>
           </div>
 
           <div className="experience-details-layout">

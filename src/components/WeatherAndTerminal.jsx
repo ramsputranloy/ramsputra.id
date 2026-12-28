@@ -273,7 +273,7 @@ export default function WeatherAndTerminal({
       linkTimerRef.current = window.setTimeout(() => {
         setEntries((prev) => prev.map((entry) => entry.id === linkId
           ? { ...entry, text: "connecting to ramsss@ai .... connected" } : entry));
-        pushEntry("response", "ai mode activated ~ Ask anything with my ai twin.");
+        pushEntry("response", "ai mode activated ~ Ask anything with my ai twin .");
       }, 900);
       return;
     }
