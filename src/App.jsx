@@ -2,12 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import AutographCanvas from "./components/AutographCanvas";
 import CeramicRobot from "./components/CeramicRobot";
-import FestiveFrame from "./components/FestiveFrame";
 import InteractiveRoom3D from "./components/InteractiveRoom3D";
 import TechLabModal from "./components/CodeTechModal";
 import TiltCard from "./components/TiltCard";
 import WeatherAndTerminal from "./components/WeatherAndTerminal";
-import { DitherText, MagneticType, ParticlePortrait } from "./components/InteractiveEffects";
+import { MagneticType, ParticlePortrait } from "./components/InteractiveEffects";
 import {
   ASSETS,
   EXPERIENCE,
@@ -353,11 +352,10 @@ function App() {
   const inlineRoomRef = useRef(null);
   const inlineRoomActiveRef = useRef(false);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
-  const [flagMobileActive, setFlagMobileActive] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
   const [witaClock, setWitaClock] = useState("");
 
-  const activeTheme = SHADER_THEMES.find((t) => t.id === themeId) || SHADER_THEMES[0];
+  const activeTheme = { color: "#ffffff", accent: "#ffffff" };
 
   useEffect(() => {
     const revealSelector = [
@@ -521,7 +519,7 @@ function App() {
       if (!finePointer.matches || event.pointerType === "touch") { reset(); return; }
       let nearest = null;
       let distance = 72;
-      document.querySelectorAll("button:not(:disabled):not(.mosaic-pet-button), a.btn-primary-glow, a.btn-glass, a.arrow-circle, a.text-link, a.nav-new-site-pill").forEach((button) => {
+      document.querySelectorAll("button:not(:disabled):not(.mosaic-pet-button), a.btn-primary-glow, a.btn-glass, a.arrow-circle, a.text-link, a.nav-new-site-pill, .inside-project-inline summary").forEach((button) => {
         const rect = button.getBoundingClientRect();
         if (!rect.width || !rect.height || rect.bottom < 0 || rect.top > window.innerHeight ||
             button.closest("[inert], [hidden]") || getComputedStyle(button).visibility === "hidden") return;
@@ -569,8 +567,8 @@ function App() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.style.setProperty("--accent-live", activeTheme.accent);
-    document.documentElement.style.setProperty("--accent-glow", `${activeTheme.color}55`);
+    document.documentElement.style.setProperty("--accent-live", "#ffffff");
+    document.documentElement.style.setProperty("--accent-glow", "rgba(255,255,255,.18)");
   }, [activeTheme]);
 
   const showToast = (msg) => {
@@ -612,29 +610,12 @@ function App() {
           </a>
 
           <nav className={`nav-links ${mobileNavOpen ? "is-open" : ""}`} id="mainNav">
-            {[['about','About'],['coding','Coding'],['experience','Experience'],['tech-stack','Toolkit'],['personalSpaceLayout','3D Space'],['contact','Contact']].map(([id, label]) => (
+            {[['about','Inside'],['coding','Coding'],['experience','Experience'],['tech-stack','Toolkit'],['personalSpaceLayout','3D Space'],['contact','Contact']].map(([id, label]) => (
               <a key={id} href={`#${id}`} className={activeNav === id ? "is-origin-active" : ""} aria-current={activeNav === id ? "location" : undefined} onClick={() => setMobileNavOpen(false)}>{label}</a>
             ))}
           </nav>
 
           <div className="nav-actions">
-            <div className="theme-dots" role="group" aria-label="Background shader theme">
-              {SHADER_THEMES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={`theme-dot ${t.id === themeId ? "is-active" : ""}`}
-                  style={{ "--dot-color": t.color }}
-                  title={`Shader: ${t.label}`}
-                  aria-label={`Switch background to ${t.label}`}
-                  onClick={() => {
-                    setThemeId(t.id);
-                    showToast(`Shader theme: ${t.label}`);
-                  }}
-                />
-              ))}
-            </div>
-
             <button type="button" className="nav-room-pill" onClick={() => setRoomModalOpen(true)}>
               <span className="pulse-dot" /> 3D Room
             </button>
@@ -646,7 +627,7 @@ function App() {
               aria-expanded={mobileNavOpen}
               onClick={() => setMobileNavOpen((o) => !o)}
             >
-              {mobileNavOpen ? "✕" : "☰"}
+              {mobileNavOpen ? "Close" : "Menu"}
             </button>
           </div>
         </div>
@@ -671,15 +652,17 @@ function App() {
                 <span className="wita-pill">MANADO · {witaClock || "--:--:--"} WITA</span>
               </div>
 
-              <h1>
-                <LetterScramble text="Rama Putra" />
-                <br />
-                <em className="hero-role-line"><LetterScramble text="Junior" delay={300} /> <LetterScramble text="Programmer." delay={600} /></em>
-              </h1>
+              <div className="hero-name-row">
+                <div className="hero-face-card">
+                  <img src={ASSETS.wajah} alt="Rama Putra" />
+                </div>
+                <h1><LetterScramble text="Rama Putra" /></h1>
+              </div>
 
               <p className="hero-text">
-                Exploring the world of technology through website development,
-                creative problem-solving, and digital experiences.
+                Multimedia designer and website engineer focused on building
+                thoughtful digital experiences through visual design, creative
+                technology, and purposeful interaction.
               </p>
 
               <p className="hero-now-line">
@@ -688,25 +671,34 @@ function App() {
 
               <div className="hero-actions">
                 <a href="#coding" className="btn-primary-glow">
-                  <MagneticType>Explore my work</MagneticType> <span>↗</span>
+                  <MagneticType>Explore my work</MagneticType>
                 </a>
+                <details className="inside-project-inline">
+                  <summary className="magnetic-target">Inside this project <span aria-hidden="true">+</span></summary>
+                  <div className="inside-project-inline-content">
+                    <p>Interactive portfolio with a 3D room and AI twin.</p>
+                    <div><span>Frontend</span><strong>React · Vite · Three.js</strong></div>
+                    <div><span>AI</span><strong>Gemini API · Express.js</strong></div>
+                    <a href="/ai-twin">Try AI Twin</a>
+                  </div>
+                </details>
                 <button type="button" className="btn-glass" onClick={() => setRoomModalOpen(true)}>
-                  Enter 3D Bedroom <span>◈</span>
+                  Enter 3D Bedroom
                 </button>
               </div>
 
               <div className="hero-quick-links" aria-label="Quick portfolio actions">
-                <a href="/ai-twin" className="engineering-chip"><span>AI</span> Talk to my twin <b>↗</b></a>
-                <a href="#tech-stack" className="engineering-chip"><span>⌘</span> View toolkit <b>↓</b></a>
-                <button type="button" className="engineering-chip" onClick={() => setRoomModalOpen(true)}><span>3D</span> Open room <b>↗</b></button>
+                <a href="/ai-twin" className="engineering-chip">Talk to my twin</a>
+                <a href="#tech-stack" className="engineering-chip">View toolkit</a>
+                <button type="button" className="engineering-chip" onClick={() => setRoomModalOpen(true)}>Open room</button>
               </div>
             </motion.div>
 
             <div className="hero-visual-col">
-              <div className="playful-doodle doodle-star" aria-hidden="true">✦</div>
+              <div className="playful-doodle doodle-star" aria-hidden="true" />
               <div className="playful-doodle doodle-ring" aria-hidden="true" />
               <div className="playful-doodle doodle-spark" aria-hidden="true">+</div>
-              <span className="playful-note" aria-hidden="true">drag me ↗</span>
+              <span className="playful-note" aria-hidden="true">interactive robot</span>
               <CeramicRobot onTalk={() => { window.location.href = "/ai-twin"; }} />
             </div>
           </div>
@@ -717,13 +709,7 @@ function App() {
               <p className="hero-info-label">BASED IN</p>
               <h3>
                 <span className="manado-ocean-text">Manado</span>, Sulawesi Utara,{" "}
-                <span
-                  className={`indonesia-flag-text ${flagMobileActive ? "is-mobile-active" : ""}`}
-                  onPointerDown={() => {
-                    setFlagMobileActive(true);
-                    window.setTimeout(() => setFlagMobileActive(false), 5000);
-                  }}
-                >
+                <span className="indonesia-flag-text is-always-active">
                   Indonesia
                 </span>
               </h3>
@@ -754,58 +740,6 @@ function App() {
           </div>
         </section>
 
-        {/* ABOUT ME */}
-        <motion.section id="about" className="section about-section" {...sectionMotion}>
-          <TiltCard className="glass-panel about-profile-card" maxTilt={8}>
-            <FestiveFrame />
-            <div className="about-photo-wrap">
-              <ParticlePortrait src={ASSETS.wajah} alt="Rama Putra" />
-              <div className="about-photo-badge">
-                <span className="pulse-dot" /> AVAILABLE FOR CREATIVE WORK
-              </div>
-            </div>
-            <h3>Rama Putra</h3>
-            <p>Multimedia, Designer &amp; Programmer</p>
-          </TiltCard>
-
-          <div className="about-content">
-            <p className="eyebrow">ABOUT ME</p>
-            <h2>
-              I turn ideas into <em><DitherText text="meaningful experiences." /></em>
-            </h2>
-            <p>
-              I&apos;m someone who enjoys exploring ideas and finding different ways to
-              bring them to life. From working with visuals and digital media to
-              experimenting with code and technology, I enjoy the process of
-              learning, creating, and figuring out how things work.
-            </p>
-            <p>
-              I&apos;m always curious about new possibilities, eager to learn new tools,
-              and interested in finding better ways to turn ideas into something
-              meaningful.
-            </p>
-
-            <details className="building-details">
-              <summary>Inside this project <span aria-hidden="true">+</span></summary>
-              <div className="building-details-content">
-                <p>A personal portfolio combining an interactive 3D room and an AI twin.</p>
-                <div><span>Frontend</span><strong>React · Vite · Three.js</strong></div>
-                <div><span>AI</span><strong>Gemini API · Express.js</strong></div>
-                <a href="/ai-twin">Try AI Twin ↗</a>
-              </div>
-            </details>
-
-            <div className="about-cta-row">
-              <a href="#experience" className="text-link">
-                Let&apos;s create something →
-              </a>
-              <a href="#tech-stack" className="btn-glass btn-sm">
-                Open Live Tech Lab ↗
-              </a>
-            </div>
-          </div>
-        </motion.section>
-
         {/* CODING PROJECTS */}
         <motion.section id="coding" className="section coding-section" {...sectionMotion}>
           <div className="section-head">
@@ -835,7 +769,7 @@ function App() {
                       rel="noopener noreferrer"
                       className="btn-primary-glow btn-sm"
                     >
-                      <MagneticType>Visit Live Site</MagneticType> ↗
+                      <MagneticType>Visit Live Site</MagneticType>
                     </a>
                   </div>
                 </div>
@@ -854,7 +788,7 @@ function App() {
                       className="arrow-circle"
                       aria-label={`Open ${proj.title}`}
                     >
-                      ↗
+                      Open
                     </a>
                   </div>
                   <p className="project-desc">{proj.description}</p>
@@ -868,7 +802,7 @@ function App() {
                     <div>
                       <p>Project stack</p>
                       <ul>{proj.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-                      <a href={proj.url} target="_blank" rel="noopener noreferrer">Visit live project ↗</a>
+                      <a href={proj.url} target="_blank" rel="noopener noreferrer">Visit live project</a>
                     </div>
                   </details>
                 </div>
@@ -944,7 +878,7 @@ function App() {
                       rel="noopener noreferrer"
                     >
                       <span>{c.label}</span>
-                      <span>{c.value} ↗</span>
+                      <span>{c.value}</span>
                     </a>
                   ))}
                 </div>
@@ -1015,7 +949,7 @@ function App() {
                   <h3>{tech.name}</h3>
                   <div className="tech-card-bottom">
                     <span className="tech-card-tag">{tech.tag}</span>
-                    <span className="tech-try-pill">View Code ↗</span>
+                    <span className="tech-try-pill">View Code</span>
                   </div>
                 </button>
               </TiltCard>
@@ -1024,7 +958,7 @@ function App() {
           {TECH_STACK.length > 6 && (
             <div className="tech-see-more-wrap">
               <button type="button" className="btn-glass tech-see-more" onClick={() => setShowAllTech((current) => !current)}>
-                {showAllTech ? "Show less" : "See more"} <span>{showAllTech ? "↑" : "↓"}</span>
+                {showAllTech ? "Show less" : "See more"}
               </button>
             </div>
           )}
@@ -1057,7 +991,7 @@ function App() {
                     <span className="contact-platform">{c.label}</span>
                     <span className="contact-value">{c.value}</span>
                   </div>
-                  <span className="contact-action">{c.action} ↗</span>
+                  <span className="contact-action">{c.action}</span>
                 </a>
                 <button
                   type="button"
@@ -1116,10 +1050,10 @@ function App() {
                   className="btn-primary-glow"
                   onClick={() => setRoomModalOpen(true)}
                 >
-                  Explore Interactive Bedroom (Fullscreen) <span>↗</span>
+                  Explore Interactive Bedroom (Fullscreen)
                 </button>
                 <a className="btn-glass ai-twin-main-link" href="/ai-twin">
-                  Talk to my AI twin <span>↗</span>
+                  Talk to my AI twin
                 </a>
               </div>
             </div>
@@ -1139,7 +1073,7 @@ function App() {
                   <div className="room-lazy-placeholder" aria-label="3D room will load when nearby">
                     <span>Rendering 3D Room</span>
                     <strong>{roomRenderProgress}%</strong>
-                    <i><b style={{ width: `${roomRenderProgress}%` }} /></i>
+                    <i aria-hidden="true"><b style={{ width: `${roomRenderProgress}%` }} /></i>
                   </div>
                 )}
               </div>
@@ -1171,7 +1105,7 @@ function App() {
         </div>
 
         <a href="#home" className="footer-back-top">
-          Back to top ↑
+          Back to top
         </a>
       </footer>
 

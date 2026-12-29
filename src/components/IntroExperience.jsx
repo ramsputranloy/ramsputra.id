@@ -50,7 +50,7 @@ export default function IntroExperience({ onComplete }) {
                     className="intro-btn intro-btn-yes"
                     onClick={() => handleChoice("yes")}
                   >
-                    Yes, Show Experience ↗
+                    Yes, Show Experience
                   </button>
                   <button
                     type="button"

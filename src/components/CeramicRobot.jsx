@@ -331,7 +331,7 @@ export default function CeramicRobot({ onTalk } = {}) {
       />
       {onTalk && showTalk && (
         <button type="button" className="ceramic-talk-button" onClick={onTalk}>
-          Talk to my AI twin <span>↗</span>
+          Talk to my AI twin
         </button>
       )}
       <span className="ceramic-status" role="status" aria-live="polite">

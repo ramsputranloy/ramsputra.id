@@ -378,7 +378,7 @@ const prefersReduced = () =>
   typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 
 export default function CRTWarp({
-  color = '#3b82f6',
+  color = '#ffffff',
   backgroundColor = '#120f17',
   lightMode = false,
   speed = 0.5,

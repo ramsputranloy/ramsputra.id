@@ -7,7 +7,7 @@ const SHAPES = [
   { id: "octa", label: "QUANTUM PRISM" },
 ];
 
-export default function Hero3DCanvas({ accentColor = "#3b82f6", showHud = true }) {
+export default function Hero3DCanvas({ accentColor = "#ffffff", showHud = true }) {
   const mountRef = useRef(null);
   const accentRef = useRef(accentColor);
   const shapeIndexRef = useRef(0);

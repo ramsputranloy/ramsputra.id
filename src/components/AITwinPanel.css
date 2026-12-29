@@ -2,10 +2,10 @@
 .ai-twin-shell { display: flex; flex-direction: column; align-items: center; gap: .25rem; width: min(100%, 900px); height: 100%; margin: 0 auto; overflow: hidden; }
 .ai-twin-robot { position: relative; width: 100%; height: 80%; min-height: 0; background: radial-gradient(circle at 50% 40%, rgba(0, 217, 255, .18), transparent 42%), transparent; }
 .ai-twin-robot .ceramic-stage { height: 100%; min-height: 0; }
-.ai-twin-kicker { position: absolute; z-index: 2; top: 1rem; left: 1rem; color: #8adfff; font: 600 .68rem/1 monospace; letter-spacing: .16em; }
+.ai-twin-kicker { position: absolute; z-index: 2; top: 1rem; left: 1rem; color: #f2f2f2; font: 600 .68rem/1 monospace; letter-spacing: .16em; }
 .ai-twin-status { position: absolute; z-index: 2; right: 1rem; top: 1rem; display: flex; align-items: center; gap: .45rem; color: #a9b5c8; font: .72rem monospace; text-transform: uppercase; }
 .ai-twin-status span { width: 7px; height: 7px; border-radius: 50%; background: #36e6a0; box-shadow: 0 0 12px #36e6a0; }
-.ai-twin-status.is-thinking span { background: #ffd166; box-shadow: 0 0 12px #ffd166; }
+.ai-twin-status.is-thinking span { background: #fff; box-shadow: 0 0 12px #fff; }
 .ai-twin-speech { position: absolute; z-index: 3; top: 38%; left: 2%; width: min(28%, 280px); max-height: 110px; overflow-x: hidden; overflow-y: auto; overflow-wrap: anywhere; padding: .7rem .9rem; border: 1px solid rgba(138, 223, 255, .3); border-radius: 14px; color: #dff9ff; background: rgba(6, 14, 25, .86); box-shadow: 0 0 28px rgba(0, 217, 255, .12); font-size: .8rem; line-height: 1.45; text-align: left; }
 .ai-twin-speech::after { content: ""; position: absolute; right: -7px; top: 50%; width: 12px; height: 12px; border-top: 1px solid rgba(138, 223, 255, .3); border-right: 1px solid rgba(138, 223, 255, .3); background: rgba(6, 14, 25, .86); transform: translateY(-50%) rotate(45deg); }
 .ai-twin-chat { display: flex; width: min(100%, 540px); height: 16%; min-height: 0; flex-direction: column; justify-content: center; padding: .55rem .8rem; border: 1px solid rgba(255,255,255,.08); background: rgba(7, 12, 21, .68); }
@@ -15,16 +15,16 @@
 .ai-twin-open-link:hover { color: #fff; text-decoration: underline; }
 .ai-twin-prompts { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .45rem; }
 .ai-twin-prompts button { border: 1px solid rgba(138, 223, 255, .22); border-radius: 999px; padding: .3rem .55rem; color: #bcefff; background: transparent; cursor: pointer; font-size: .68rem; }
-.ai-twin-prompts button:hover { border-color: #8adfff; background: rgba(0, 217, 255, .15); }
+.ai-twin-prompts button:hover { border-color: #fff; background: rgba(255,255,255,.1); }
 .ai-twin-prompts button:disabled { opacity: .45; cursor: not-allowed; }
 .ai-twin-messages { display: flex; min-height: 48px; max-height: 82px; flex-direction: column; gap: .4rem; overflow-y: auto; padding: .5rem .65rem; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; background: rgba(0,0,0,.16); font-size: .78rem; }
 .ai-twin-message { max-width: 90%; padding: .55rem .7rem; border-radius: 11px; background: rgba(123, 143, 255, .12); }
 .ai-twin-message.you { align-self: flex-end; background: rgba(0, 217, 255, .1); }
-.ai-twin-message span { color: #8adfff; font: .64rem monospace; text-transform: uppercase; }
+.ai-twin-message span { color: #fff; font: .64rem monospace; text-transform: uppercase; }
 .ai-twin-message p { margin: .25rem 0 0; white-space: pre-wrap; }
-.ai-twin-thinking { color: #ffd166; font: .75rem monospace; }
+.ai-twin-thinking { color: #fff; font: .75rem monospace; }
 .ai-twin-form { display: flex; gap: .4rem; margin-top: .45rem; }
 .ai-twin-form input { min-width: 0; flex: 1; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: .55rem .65rem; color: inherit; background: rgba(0,0,0,.22); font-size: .8rem; }
-.ai-twin-form button { border: 0; border-radius: 8px; padding: 0 .8rem; color: #071018; background: #8adfff; font-size: .75rem; font-weight: 700; cursor: pointer; }
+.ai-twin-form button { border: 0; border-radius: 8px; padding: 0 .8rem; color: #080808; background: #fff; font-size: .75rem; font-weight: 700; cursor: pointer; }
 .ai-twin-form button:disabled { cursor: not-allowed; opacity: .5; }
 @media (max-width: 760px) { .ai-twin-page { height: auto; min-height: 100vh; overflow: visible; } .ai-twin-page .ai-twin-section { height: auto; min-height: calc(100vh - 4rem); } .ai-twin-shell { height: auto; } .ai-twin-robot { height: 390px; } .ai-twin-robot .ceramic-stage { height: 390px; } .ai-twin-chat { height: auto; min-height: 150px; } .ai-twin-speech { top: 8%; left: 4%; width: 72%; } }

@@ -1,5 +1,5 @@
 .ai-twin-page { min-height: 100vh; height: 100vh; overflow: hidden; padding: 1rem 1.5rem; background: #080b12; }
-.ai-twin-page-header { display: flex; align-items: center; justify-content: space-between; max-width: 1180px; margin: 0 auto; color: #8adfff; font: .72rem monospace; letter-spacing: .12em; }
+.ai-twin-page-header { display: flex; align-items: center; justify-content: space-between; max-width: 1180px; margin: 0 auto; color: #f2f2f2; font: .72rem monospace; letter-spacing: .12em; }
 .ai-twin-back { color: inherit; text-decoration: none; letter-spacing: normal; }
 .ai-twin-back:hover { color: #fff; }
 .ai-twin-page .ai-twin-section { max-width: 1180px; height: calc(100vh - 4rem); margin: 0 auto; display: grid; align-items: center; padding-top: 0; }
