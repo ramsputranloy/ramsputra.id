@@ -655,6 +655,7 @@ function App() {
       <main id="home">
         {/* HERO SECTION */}
         <section className="section hero-section">
+          <img className="gilbert-hero-bg" src="/assets/bg.svg" alt="" aria-hidden="true" />
           <div className="hero-top-grid">
             <motion.div
               className="hero-copy"
