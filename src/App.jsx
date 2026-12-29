@@ -7,6 +7,7 @@ import InteractiveRoom3D from "./components/InteractiveRoom3D";
 import TechLabModal from "./components/CodeTechModal";
 import TiltCard from "./components/TiltCard";
 import WeatherAndTerminal from "./components/WeatherAndTerminal";
+import { DitherText, MagneticType, ParticlePortrait } from "./components/InteractiveEffects";
 import {
   ASSETS,
   EXPERIENCE,
@@ -686,7 +687,7 @@ function App() {
 
               <div className="hero-actions">
                 <a href="#coding" className="btn-primary-glow">
-                  Explore my work <span>↗</span>
+                  <MagneticType>Explore my work</MagneticType> <span>↗</span>
                 </a>
                 <button type="button" className="btn-glass" onClick={() => setRoomModalOpen(true)}>
                   Enter 3D Bedroom <span>◈</span>
@@ -757,7 +758,7 @@ function App() {
           <TiltCard className="glass-panel about-profile-card" maxTilt={8}>
             <FestiveFrame />
             <div className="about-photo-wrap">
-              <img src={ASSETS.wajah} alt="Rama Putra" />
+              <ParticlePortrait src={ASSETS.wajah} alt="Rama Putra" />
               <div className="about-photo-badge">
                 <span className="pulse-dot" /> AVAILABLE FOR CREATIVE WORK
               </div>
@@ -769,7 +770,7 @@ function App() {
           <div className="about-content">
             <p className="eyebrow">ABOUT ME</p>
             <h2>
-              I turn ideas into <em>meaningful experiences.</em>
+              I turn ideas into <em><DitherText text="meaningful experiences." /></em>
             </h2>
             <p>
               I&apos;m someone who enjoys exploring ideas and finding different ways to
@@ -825,7 +826,7 @@ function App() {
             {PROJECTS.map((proj) => (
               <TiltCard key={proj.id} className="glass-panel coding-card" maxTilt={7}>
                 <div className="coding-image-frame">
-                  <img src={proj.image} alt={proj.title} />
+                  <ParticlePortrait src={proj.image} alt={proj.title} />
                   <div className="coding-image-overlay">
                     <a
                       href={proj.url}
@@ -833,7 +834,7 @@ function App() {
                       rel="noopener noreferrer"
                       className="btn-primary-glow btn-sm"
                     >
-                      Visit Live Site ↗
+                      <MagneticType>Visit Live Site</MagneticType> ↗
                     </a>
                   </div>
                 </div>
@@ -923,7 +924,7 @@ function App() {
                     onClick={() => setLightboxPhoto(photo)}
                   >
                     <div className="exp-photo-frame">
-                      <img src={photo.src} alt={photo.alt} />
+                      <ParticlePortrait src={photo.src} alt={photo.alt} />
                       <span className="exp-zoom-badge">Click to inspect ⤢</span>
                     </div>
                     <p>{photo.caption}</p>
