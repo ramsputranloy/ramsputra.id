@@ -3387,6 +3387,51 @@ body { text-rendering: optimizeLegibility; }
   .hero-3d-shell { height: 230px; }
 }
 
+/* Final HP/tablet layout pass: prevent overflow and keep touch targets usable. */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .section { padding-inline: clamp(22px, 5vw, 48px); }
+  .hero-top-grid { grid-template-columns: minmax(0, 1fr) minmax(260px, .78fr); gap: 26px; }
+  .hero-name-row { align-items: center; }
+  .hero-actions { flex-wrap: wrap; }
+  .hero-actions > * { min-height: 44px; }
+  .hero-bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .coding-grid, .experience-details-layout { gap: 22px; }
+  .personal-space-grid { gap: 24px; }
+  .personal-space-inline-3d { min-height: 340px; }
+}
+@media (max-width: 640px) {
+  html { overflow-x: hidden; }
+  body { overflow-x: clip; }
+  .section { width: 100%; padding-inline: 14px; }
+  .navbar-shell { top: 6px; }
+  .navbar-glass { min-height: 48px; }
+  .nav-room-pill { font-size: 9px; padding: 8px 9px; }
+  .hero-name-row { gap: 12px; align-items: center; }
+  .hero-name-row .hero-face-card { flex: 0 0 70px; width: 70px; }
+  .hero-text { max-width: 100%; font-size: 15px; line-height: 1.6; }
+  .hero-actions, .hero-quick-links { display: grid; grid-template-columns: 1fr; width: 100%; }
+  .hero-actions > *, .hero-quick-links > * { width: 100%; min-height: 44px; justify-content: center; }
+  .hero-bento-grid, .tech-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tech-card-btn { min-height: 104px; padding: 10px; }
+  .tech-card-btn h3 { font-size: 14px; }
+  .section-head { display: block; }
+  .section-note { margin-top: 12px; }
+  .experience-photo img, .coding-image-frame img { width: 100%; max-height: 260px; object-fit: cover; }
+  .personal-space-inline-3d { height: clamp(270px, 78vw, 340px); min-height: 0; }
+  .space-autograph-above-room { min-height: 100px; }
+  .room-hud-top { flex-wrap: wrap; }
+  .room-hud-bottom { left: 10px; right: 10px; bottom: 10px; }
+  .contact-main-link { gap: 4px; }
+  .contact-value { font-size: 13px; }
+  .site-footer { gap: 14px; text-align: center; }
+}
+@media (max-width: 380px) {
+  .hero-name-row .hero-face-card { flex-basis: 60px; width: 60px; }
+  .hero-name-row h1 { font-size: 34px; }
+  .hero-bento-grid, .tech-grid { grid-template-columns: 1fr; }
+  .nav-room-pill { display: none; }
+}
+
 /* Final Tools & Tech card override: keep this last so legacy rules cannot recolor it. */
 .tech-stack-section .tech-card,
 .tech-stack-section .tech-card.glass-panel,
@@ -3642,3 +3687,78 @@ body { text-rendering: optimizeLegibility; }
 }
 .room-lazy-placeholder strong { display:block !important; }
 .room-lazy-placeholder i { display:block !important; }
+
+/* Integration Beam palette and expanded tool layout. */
+.portfolio-integration-beam {
+  --ui-ibm-card: #1c1c1c !important;
+  --ui-ibm-tray: #1c1c1c !important;
+  --ui-ibm-line: #8a8a8a !important;
+  --ui-ibm-line-hi: #ffffff !important;
+  --ui-ibm-hub-edge: #1c1c1c !important;
+  --ui-ibm-shadow: 0 0 0 1px #1c1c1c, 0 8px 18px -10px rgba(0,0,0,.35) !important;
+}
+.portfolio-integration-beam .ui-ibm__group {
+  display: grid;
+  grid-template-columns: repeat(2, 60px);
+  gap: 14px 18px;
+  align-items: center;
+}
+.portfolio-integration-beam .ui-ibm__group--in { justify-content: end; }
+.portfolio-integration-beam .ui-ibm__group--out { justify-content: start; }
+/* WebGL is the first tile on the output/right side after the tool order swap. */
+.portfolio-integration-beam .ui-ibm__group--out .ui-ibm__tool:first-child .ui-ibm__logo {
+  display: grid;
+  place-items: center;
+  transform: none;
+}
+.portfolio-integration-beam .ui-ibm__group--out .ui-ibm__tool:first-child .ui-ibm__logo img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  margin: 0 auto;
+  transform: translateY(1px);
+}
+/* Express.js uses a dark source mark; invert only that logo for the dark UI. */
+.portfolio-integration-beam .ui-ibm__group--out .ui-ibm__tool:nth-child(4) .ui-ibm__logo img {
+  filter: brightness(0) invert(1);
+}
+.portfolio-integration-beam .integration-center-vscode {
+  display: block;
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+@media (max-width: 640px) {
+  .portfolio-integration-beam .ui-ibm__group { display: flex; }
+}
+@media (min-width: 641px) and (max-width: 1024px) {
+  .portfolio-integration-beam { padding-inline: 10px; }
+  .portfolio-integration-beam .ui-ibm__scene { grid-template-columns: auto minmax(24px, 1fr) auto minmax(24px, 1fr) auto; }
+  .portfolio-integration-beam .ui-ibm__group { grid-template-columns: repeat(2, 52px); gap: 10px 12px; }
+  .portfolio-integration-beam .ui-ibm__tool { width: 52px; height: 52px; border-radius: 15px; }
+}
+@media (max-width: 640px) {
+  .portfolio-integration-beam { padding-inline: 4px; }
+  .portfolio-integration-beam .ui-ibm__scene { gap: 16px; }
+  .portfolio-integration-beam .ui-ibm__tool { width: 48px; height: 48px; border-radius: 14px; }
+  .portfolio-integration-beam .ui-ibm__center { width: 68px; height: 68px; border-radius: 20px; }
+}
+
+.integration-beam { position:relative; display:grid; grid-template-columns:1fr minmax(130px, 180px) 1fr; align-items:center; gap:clamp(24px,5vw,80px); min-height:250px; margin:10px auto 34px; max-width:860px; }
+.integration-beam-side { display:flex; flex-direction:column; gap:14px; z-index:2; }
+.integration-beam-side:last-of-type { align-items:flex-start; }
+.integration-beam-tool { display:flex; align-items:center; gap:10px; color:var(--text); background:#1c1c1c; border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:10px 14px; cursor:pointer; transition:transform .25s ease,border-color .25s ease; }
+.integration-beam-side:first-child .integration-beam-tool { align-self:flex-end; }
+.integration-beam-tool:hover { transform:translateY(-4px); border-color:rgba(255,255,255,.45); }
+.integration-beam-logo { display:grid; place-items:center; width:30px; height:30px; border-radius:9px; background:#252525; }
+.integration-beam-logo img { width:18px; height:18px; object-fit:contain; }
+.integration-beam-tool small { font-size:11px; letter-spacing:.04em; }
+.integration-beam-center { position:relative; z-index:3; display:grid; place-items:center; gap:8px; }
+.integration-beam-center span { display:grid; place-items:center; width:92px; height:92px; border-radius:50%; color:#1c1c1c; background:#fff; font-weight:800; letter-spacing:.08em; box-shadow:0 0 34px rgba(255,255,255,.2); }
+.integration-beam-center strong { font-size:10px; letter-spacing:.16em; color:var(--muted-soft); }
+.integration-beam-line { position:absolute; z-index:1; top:50%; width:29%; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent); animation:beam-pulse 2.8s ease-in-out infinite; }
+.integration-beam-line-left { left:20%; }.integration-beam-line-right { right:20%; animation-delay:1.4s; }
+@keyframes beam-pulse { 0%,100%{opacity:.2;transform:scaleX(.65)} 50%{opacity:.9;transform:scaleX(1)} }
+@media(max-width:640px){.integration-beam{grid-template-columns:1fr;gap:22px;padding:10px 12px}.integration-beam-center{grid-row:1}.integration-beam-side{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.integration-beam-side:first-child .integration-beam-tool,.integration-beam-side:last-of-type .integration-beam-tool{align-self:stretch}.integration-beam-tool{justify-content:center;padding:8px 5px}.integration-beam-tool small{display:none}.integration-beam-line{display:none}}
+

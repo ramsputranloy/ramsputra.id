@@ -9,6 +9,11 @@ export const TECH_CODE_EXAMPLES = {
     "JavaScript powers interactive behavior and runs in browsers and on Node.js.",
     "const names = [\"Rama\", \"Putra\"];\n\nconst greetings = names.map((name) => {\n  return `Hello, ${name}!`;\n});\n\nconsole.log(greetings);"
   ],
+  "typescript": [
+    "greet.ts",
+    "TypeScript adds static types to JavaScript for safer, more maintainable applications.",
+    "type Developer = { name: string; role: string };\n\nconst rama: Developer = {\n  name: \\\"Rama Putra\\\",\n  role: \\\"Website Engineer\\\"\n};\n\nconsole.log(`${rama.name} — ${rama.role}`);"
+  ],
   "html": [
     "index.html",
     "HTML defines the structure and meaning of web content.",

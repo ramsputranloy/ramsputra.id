@@ -7,6 +7,9 @@ import TechLabModal from "./components/CodeTechModal";
 import TiltCard from "./components/TiltCard";
 import WeatherAndTerminal from "./components/WeatherAndTerminal";
 import { MagneticType, ParticlePortrait } from "./components/InteractiveEffects";
+import { TextReveal } from "@/components/ui/text-reveal";
+import { IntegrationBeam } from "./components/integration-beam";
+import vscodeLogo from "../assets/vscode.svg";
 import {
   ASSETS,
   EXPERIENCE,
@@ -522,7 +525,7 @@ function App() {
       document.querySelectorAll("button:not(:disabled):not(.mosaic-pet-button), a.btn-primary-glow, a.btn-glass, a.arrow-circle, a.text-link, a.nav-new-site-pill, .inside-project-inline summary").forEach((button) => {
         const rect = button.getBoundingClientRect();
         if (!rect.width || !rect.height || rect.bottom < 0 || rect.top > window.innerHeight ||
-            button.closest("[inert], [hidden]") || getComputedStyle(button).visibility === "hidden") return;
+            button.closest("[inert], [hidden], .tech-stack-section") || getComputedStyle(button).visibility === "hidden") return;
         const dx = event.clientX - (rect.left + rect.width / 2);
         const dy = event.clientY - (rect.top + rect.height / 2);
         const gap = Math.hypot(Math.max(0, Math.abs(dx) - rect.width / 2), Math.max(0, Math.abs(dy) - rect.height / 2));
@@ -659,11 +662,12 @@ function App() {
                 <h1><LetterScramble text="Rama Putra" /></h1>
               </div>
 
-              <p className="hero-text">
-                Multimedia designer and website engineer focused on building
-                thoughtful digital experiences through visual design, creative
-                technology, and purposeful interaction.
-              </p>
+              <TextReveal
+                as="p"
+                className="hero-text"
+                by="word"
+                text="Multimedia designer and website engineer focused on building thoughtful digital experiences through visual design, creative technology, and purposeful interaction."
+              />
 
               <p className="hero-now-line">
                 <span className="pulse-dot" /> NOW — building an AI-powered 3D portfolio
@@ -929,39 +933,19 @@ function App() {
             </span>
           </div>
 
-          <div className="tech-grid" role="tablist" aria-label="Interactive tech stack">
-            {(showAllTech ? TECH_STACK : TECH_STACK.slice(0, 6)).map((tech) => (
-              <TiltCard
-                key={tech.id}
-                className="glass-panel tech-card"
-                maxTilt={11}
-                onClick={() => setActiveTechId(tech.id)}
-              >
-                <button
-                  type="button"
-                  className="tech-card-btn"
-                  role="tab"
-                  aria-selected={activeTechId === tech.id}
-                >
-                  <div className="tech-icon-wrap" style={{ "--tech-glow": tech.color }}>
-                    <img src={tech.icon} alt={tech.name} />
-                  </div>
-                  <h3>{tech.name}</h3>
-                  <div className="tech-card-bottom">
-                    <span className="tech-card-tag">{tech.tag}</span>
-                    <span className="tech-try-pill">View Code</span>
-                  </div>
-                </button>
-              </TiltCard>
-            ))}
-          </div>
-          {TECH_STACK.length > 6 && (
-            <div className="tech-see-more-wrap">
-              <button type="button" className="btn-glass tech-see-more" onClick={() => setShowAllTech((current) => !current)}>
-                {showAllTech ? "Show less" : "See more"}
-              </button>
-            </div>
-          )}
+          <IntegrationBeam
+            left={TECH_STACK.slice(0, Math.ceil(TECH_STACK.length / 2)).map((tech) => ({
+              name: tech.name,
+              logo: <img src={tech.icon} alt={tech.name} onClick={() => setActiveTechId(tech.id)} />,
+            }))}
+            right={TECH_STACK.slice(Math.ceil(TECH_STACK.length / 2)).map((tech) => ({
+              name: tech.name,
+              logo: <img src={tech.icon} alt={tech.name} onClick={() => setActiveTechId(tech.id)} />,
+            }))}
+            center={{ name: "Visual Studio Code", logo: <img className="integration-center-vscode" src={vscodeLogo} alt="Visual Studio Code" /> }}
+            className="portfolio-integration-beam"
+            label="Tools and technologies connected to Rama Putra"
+          />
         </motion.section>
 
         {/* PERSONAL CONTACT */}

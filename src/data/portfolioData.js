@@ -10,6 +10,7 @@ import windows11Svg from "../../assets/windows11.svg";
 
 import pythonIcon from "../../assets/Python.svg";
 import jsIcon from "../../assets/javascript-1.svg";
+import typescriptIcon from "../../assets/TypeScript.svg";
 import htmlIcon from "../../assets/html-1.svg";
 import cssIcon from "../../assets/css-3.svg";
 import reactIcon from "../../assets/React.svg";
@@ -121,13 +122,15 @@ export const EXPERIENCE = {
 };
 
 export const TECH_STACK = [
-  { id: "python", name: "Python", tag: "SCRIPT", icon: pythonIcon, color: "#3776ab" },
   { id: "javascript", name: "JavaScript", tag: "INTERACTIVE", icon: jsIcon, color: "#f7df1e" },
+  { id: "typescript", name: "TypeScript", tag: "TYPED JS", icon: typescriptIcon, color: "#3178c6" },
   { id: "html", name: "HTML5", tag: "SEMANTIC", icon: htmlIcon, color: "#e34f26" },
   { id: "css", name: "CSS3", tag: "LIVE STYLE", icon: cssIcon, color: "#1572b6" },
   { id: "react", name: "React", tag: "COMPONENTS", icon: reactIcon, color: "#61dafb" },
   { id: "threejs", name: "Three.js", tag: "3D GRAPHICS", icon: threeIcon, color: "#ffffff" },
   { id: "nodejs", name: "Node.js", tag: "RUNTIME", icon: nodeIcon, color: "#68a063" },
+  { id: "python", name: "Python", tag: "SCRIPT", icon: pythonIcon, color: "#3776ab" },
+  { id: "webgl", name: "WebGL", tag: "GPU RENDERING", icon: webglIcon, color: "#ffffff" },
   { id: "vite", name: "Vite", tag: "BUILD TOOL", icon: viteIcon, color: "#bd34fe" },
   { id: "tailwind", name: "Tailwind CSS", tag: "UTILITY CSS", icon: tailwindIcon, color: "#38bdf8" },
   { id: "express", name: "Express.js", tag: "BACKEND API", icon: expressIcon, color: "#ffffff" },
@@ -135,7 +138,6 @@ export const TECH_STACK = [
   { id: "git", name: "Git", tag: "VERSION CONTROL", icon: gitIcon, color: "#f05032" },
   { id: "github", name: "GitHub", tag: "CODE HOSTING", icon: githubIcon, color: "#ffffff" },
   { id: "vercel", name: "Vercel", tag: "DEPLOYMENT", icon: vercelIcon, color: "#ffffff" },
-  { id: "webgl", name: "WebGL", tag: "GPU RENDERING", icon: webglIcon, color: "#ffffff" },
 ];
 
 export const PERSONAL_CONTACTS = [
