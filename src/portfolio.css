@@ -116,7 +116,7 @@ h4,
 
 /* Permanent monochrome dark mode. */
 :root { --accent-live:#f2f2f2; --accent-glow:rgba(255,255,255,.18); --accent:#f2f2f2; --blue:none; }
-.bg-atmosphere { background:#080808 !important; }
+.bg-atmosphere { background:rgba(8,8,8,.72) !important; }
 .cursor-spotlight { background:radial-gradient(420px circle at var(--cursor-x) var(--cursor-y),rgba(255,255,255,.06),transparent 68%); }
 .scroll-progress-bar { background:#f2f2f2 !important; box-shadow:0 0 12px rgba(255,255,255,.2); }
 .pulse-dot,.dot { background:#f2f2f2 !important; box-shadow:0 0 10px rgba(255,255,255,.55) !important; }
@@ -564,6 +564,20 @@ html.theme-portal-open::before { background:rgba(0,0,0,.22); animation-name:them
 @keyframes theme-portal { from { clip-path:circle(0 at 50% 50%); opacity:1; } to { clip-path:circle(150% at 50% 50%); opacity:0; } }
 /* Light mode: invert the monochrome interface while keeping media assets natural. */
 html[data-theme-mode="light"] body { filter: invert(1) hue-rotate(180deg); background:#f4f4f4; }
+html[data-theme-mode="light"] .bg-atmosphere {
+  position: fixed;
+  isolation: isolate;
+  background: #f4f4f4 url("/assets/light-bg.svg") center center / cover fixed no-repeat !important;
+  filter: invert(1) hue-rotate(180deg);
+}
+html[data-theme-mode="light"] .bg-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgba(255,255,255,.25);
+}
 html[data-theme-mode="light"] img,
 html[data-theme-mode="light"] video,
 html[data-theme-mode="light"] .ceramic-canvas,
