@@ -807,7 +807,7 @@ function App() {
                       className="arrow-circle"
                       aria-label={`Open ${proj.title}`}
                     >
-                      Open
+                      <span aria-hidden="true">↗</span>
                     </a>
                   </div>
                   <p className="project-desc">{proj.description}</p>
