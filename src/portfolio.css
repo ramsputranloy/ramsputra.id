@@ -3814,6 +3814,7 @@ body { text-rendering: optimizeLegibility; }
   }
   .portfolio-integration-beam .ui-ibm__tool { width: 48px; height: 48px; border-radius: 14px; }
   .portfolio-integration-beam .ui-ibm__center { width: 68px; height: 68px; border-radius: 20px; }
+  .portfolio-integration-beam .ui-ibm__chip { display: none !important; }
 }
 
 .integration-beam { position:relative; display:grid; grid-template-columns:1fr minmax(130px, 180px) 1fr; align-items:center; gap:clamp(24px,5vw,80px); min-height:250px; margin:10px auto 34px; max-width:860px; }
