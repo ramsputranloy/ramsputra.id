@@ -9,6 +9,7 @@ import WeatherAndTerminal from "./components/WeatherAndTerminal";
 import { MagneticType, ParticlePortrait } from "./components/InteractiveEffects";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { IntegrationBeam } from "./components/integration-beam";
+import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import vscodeLogo from "../assets/vscode.svg";
 import {
   ASSETS,
@@ -345,6 +346,7 @@ function CodexPet() {
 
 function App() {
   const [themeId, setThemeId] = useState("blue");
+  const [isLightMode, setIsLightMode] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [activeNav, setActiveNav] = useState("home");
   const [activeTechId, setActiveTechId] = useState(null);
@@ -359,6 +361,13 @@ function App() {
   const [witaClock, setWitaClock] = useState("");
 
   const activeTheme = { color: "#ffffff", accent: "#ffffff" };
+
+  useEffect(() => {
+    document.documentElement.dataset.themeMode = isLightMode ? "light" : "dark";
+    document.documentElement.classList.remove("theme-clock-sweep", "theme-portal-open");
+    void document.documentElement.offsetWidth;
+    document.documentElement.classList.add("theme-portal-open");
+  }, [isLightMode]);
 
   useEffect(() => {
     const revealSelector = [
@@ -525,7 +534,7 @@ function App() {
       document.querySelectorAll("button:not(:disabled):not(.mosaic-pet-button), a.btn-primary-glow, a.btn-glass, a.arrow-circle, a.text-link, a.nav-new-site-pill, .inside-project-inline summary").forEach((button) => {
         const rect = button.getBoundingClientRect();
         if (!rect.width || !rect.height || rect.bottom < 0 || rect.top > window.innerHeight ||
-            button.closest("[inert], [hidden], .tech-stack-section") || getComputedStyle(button).visibility === "hidden") return;
+            button.closest("[inert], [hidden], .tech-stack-section") || button.matches(".animated-theme-toggler") || getComputedStyle(button).visibility === "hidden") return;
         const dx = event.clientX - (rect.left + rect.width / 2);
         const dy = event.clientY - (rect.top + rect.height / 2);
         const gap = Math.hypot(Math.max(0, Math.abs(dx) - rect.width / 2), Math.max(0, Math.abs(dy) - rect.height / 2));
@@ -619,10 +628,13 @@ function App() {
           </nav>
 
           <div className="nav-actions">
-            <button type="button" className="nav-room-pill" onClick={() => setRoomModalOpen(true)}>
-              <span className="pulse-dot" /> 3D Room
-            </button>
-
+            <AnimatedThemeToggler
+              className="animated-theme-toggler"
+              theme={isLightMode ? "light" : "dark"}
+              variant="circle"
+              duration={500}
+              onThemeChange={(nextTheme) => setIsLightMode(nextTheme === "light")}
+            />
             <button
               type="button"
               className="menu-btn"
@@ -630,7 +642,9 @@ function App() {
               aria-expanded={mobileNavOpen}
               onClick={() => setMobileNavOpen((o) => !o)}
             >
-              {mobileNavOpen ? "Close" : "Menu"}
+              <span className={`hamburger-icon${mobileNavOpen ? " is-open" : ""}`} aria-hidden="true">
+                <i /><i /><i />
+              </span>
             </button>
           </div>
         </div>
@@ -673,6 +687,7 @@ function App() {
                 <span className="pulse-dot" /> NOW — building an AI-powered 3D portfolio
               </p>
 
+              <div className="hero-actions-row">
               <div className="hero-actions">
                 <a href="#coding" className="btn-primary-glow">
                   <MagneticType>Explore my work</MagneticType>
@@ -690,11 +705,11 @@ function App() {
                   Enter 3D Bedroom
                 </button>
               </div>
-
               <div className="hero-quick-links" aria-label="Quick portfolio actions">
                 <a href="/ai-twin" className="engineering-chip">Talk to my twin</a>
                 <a href="#tech-stack" className="engineering-chip">View toolkit</a>
                 <button type="button" className="engineering-chip" onClick={() => setRoomModalOpen(true)}>Open room</button>
+              </div>
               </div>
             </motion.div>
 
@@ -944,6 +959,7 @@ function App() {
             }))}
             center={{ name: "Visual Studio Code", logo: <img className="integration-center-vscode" src={vscodeLogo} alt="Visual Studio Code" /> }}
             className="portfolio-integration-beam"
+            onToolClick={(index) => setActiveTechId(TECH_STACK[index]?.id)}
             label="Tools and technologies connected to Rama Putra"
           />
         </motion.section>

@@ -35,6 +35,7 @@ export type IntegrationBeamProps = {
   className?: string;
   /** Accessible description of the scene */
   label?: string;
+  onToolClick?: (index: number) => void;
 };
 
 /* Choreography, in ms */
@@ -63,6 +64,7 @@ export function IntegrationBeam({
   center = DEFAULT_CENTER,
   className,
   label,
+  onToolClick,
 }: IntegrationBeamProps) {
   // No tools on either side: the defaults rather than a lone center tile
   if (!left.length && !right.length) {
@@ -351,7 +353,7 @@ export function IntegrationBeam({
       aria-pressed="false"
       aria-label={`${t.name}, connected`}
       data-tip={focus === i || flash === i || undefined}
-      onClick={() => undefined}
+      onClick={() => onToolClick?.(i)}
       onPointerEnter={onEnter(i)}
       onPointerLeave={() => setFocus(null)}
       onFocus={onFocus(i)}

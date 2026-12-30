@@ -61,6 +61,7 @@
 }
 
 .ceramic-talk-button:hover { background: #dff9ff; }
+@media (max-width: 640px) { .ceramic-talk-button { display: none; } }
 
 .ceramic-status {
   position: absolute;

@@ -327,7 +327,7 @@ export default function CeramicRobot({ onTalk } = {}) {
         type="button"
         className="ceramic-trigger"
         aria-label="Ajak robot berinteraksi"
-        onClick={interact}
+        onPointerUp={interact}
       />
       {onTalk && showTalk && (
         <button type="button" className="ceramic-talk-button" onClick={onTalk}>

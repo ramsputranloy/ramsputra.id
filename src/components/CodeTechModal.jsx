@@ -4,7 +4,7 @@ import { TECH_STACK } from "../data/portfolioData";
 import { TECH_CODE_EXAMPLES } from "../data/techCodeExamples";
 import "./CodeTechModal.css";
 
-const keywords = new Set(["import", "from", "export", "const", "let", "return", "function", "if", "def", "print", "true", "false", "new", "await", "class"]);
+const keywords = new Set(["import", "from", "export", "const", "let", "return", "function", "if", "def", "print", "true", "false", "new", "class", "type", "interface", "string", "number", "boolean", "async", "as", "extends", "public", "private"]);
 
 function HighlightLine({ line }) {
   const tokens = line.split(/("[^"]*"|'[^']*'|\/\/.*|#[\w-]+|\b\d+(?:\.\d+)?\b|\b[a-zA-Z_$][\w$]*\b)/g);
@@ -60,7 +60,7 @@ export default function CodeTechModal({ activeTechId, onSelectTech, onClose }) {
         <motion.div className="code-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="code-modal-title"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-          <motion.div className="code-modal-window" initial={{ y: 18, scale: .98 }} animate={{ y: 0, scale: 1 }} exit={{ y: 12, scale: .98 }}>
+          <motion.div className={`code-modal-window code-theme-${tech.id}`} initial={{ y: 18, scale: .98 }} animate={{ y: 0, scale: 1 }} exit={{ y: 12, scale: .98 }}>
             <header className="code-modal-header">
               <div className="code-modal-name">
                 <img src={tech.icon} alt="" />
