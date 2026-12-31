@@ -116,7 +116,7 @@ h4,
 
 /* Permanent monochrome dark mode. */
 :root { --accent-live:#f2f2f2; --accent-glow:rgba(255,255,255,.18); --accent:#f2f2f2; --blue:none; }
-.bg-atmosphere { background:rgba(8,8,8,.72) !important; }
+.bg-atmosphere { background:transparent !important; }
 .cursor-spotlight { background:radial-gradient(420px circle at var(--cursor-x) var(--cursor-y),rgba(255,255,255,.06),transparent 68%); }
 .scroll-progress-bar { background:#f2f2f2 !important; box-shadow:0 0 12px rgba(255,255,255,.2); }
 .pulse-dot,.dot { background:#f2f2f2 !important; box-shadow:0 0 10px rgba(255,255,255,.55) !important; }
@@ -558,10 +558,6 @@ h4,
 .animated-theme-toggler:hover { background:transparent !important; }
 html[data-theme-mode="dark"] .animated-theme-toggler,
 html[data-theme-mode="light"] .animated-theme-toggler { color:#fff; filter:none; }
-html.theme-clock-sweep::before, html.theme-portal-open::before { content:""; position:fixed; inset:0; z-index:999; pointer-events:none; background:rgba(255,255,255,.12); animation:theme-transition .72s cubic-bezier(.22,1,.36,1) both; }
-html.theme-portal-open::before { background:rgba(0,0,0,.22); animation-name:theme-portal; }
-@keyframes theme-transition { from { clip-path:circle(0 at 100% 0); opacity:1; } to { clip-path:circle(150% at 100% 0); opacity:0; } }
-@keyframes theme-portal { from { clip-path:circle(0 at 50% 50%); opacity:1; } to { clip-path:circle(150% at 50% 50%); opacity:0; } }
 /* Light mode: invert the monochrome interface while keeping media assets natural. */
 html[data-theme-mode="light"] body { filter: invert(1) hue-rotate(180deg); background:#f4f4f4; }
 html[data-theme-mode="light"] .bg-atmosphere {
@@ -577,6 +573,15 @@ html[data-theme-mode="light"] .bg-atmosphere::after {
   z-index: 1;
   pointer-events: none;
   background: rgba(255,255,255,.25);
+}
+html[data-theme-mode="light"] .portfolio-integration-beam .ui-ibm__logo {
+  filter: invert(1) hue-rotate(180deg);
+}
+html[data-theme-mode="light"] .portfolio-integration-beam .ui-ibm__logo img {
+  filter: none !important;
+}
+html[data-theme-mode="light"] .portfolio-integration-beam .ui-ibm__group--out .ui-ibm__tool:nth-child(4) .ui-ibm__logo img {
+  filter: none;
 }
 html[data-theme-mode="light"] img,
 html[data-theme-mode="light"] video,

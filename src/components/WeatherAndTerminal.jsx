@@ -291,7 +291,6 @@ export default function WeatherAndTerminal({
           "weather     Live Manado weather telemetry",
           "ai          Start a chat with ramsss",
           "room / 3d   Launch 3D Interactive Bedroom",
-          "theme <id>  Switch shader (blue|violet|emerald|amber)",
           "fastfetch   Display system information",
           "contact     Contact information",
           "socials     Find me online",
@@ -359,19 +358,6 @@ export default function WeatherAndTerminal({
       return;
     }
 
-    if (cmd === "theme") {
-      const matched = SHADER_THEMES.find((t) => t.id === arg);
-      if (matched) {
-        onSelectTheme?.(matched.id);
-        pushEntry("response", `CRT Warp Shader shifted to ${matched.label} (${matched.color}).`);
-      } else {
-        const nextIdx = (SHADER_THEMES.findIndex((t) => t.id === activeThemeId) + 1) % SHADER_THEMES.length;
-        const nextTheme = SHADER_THEMES[nextIdx];
-        onSelectTheme?.(nextTheme.id);
-        pushEntry("response", `Cycled CRT Warp Shader to ${nextTheme.label}. Available: blue, violet, emerald, amber.`);
-      }
-      return;
-    }
 
     if (cmd === "contact") {
       pushEntry(
@@ -456,7 +442,7 @@ export default function WeatherAndTerminal({
     }
   };
 
-  const quickCommands = ["ai", "help", "fastfetch", "weather", "3d", "theme", "contact"];
+  const quickCommands = ["ai", "help", "fastfetch", "weather", "3d", "contact"];
 
   return (
     <section className="section weather-terminal-section" id="weather-layout">

@@ -364,9 +364,6 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.themeMode = isLightMode ? "light" : "dark";
-    document.documentElement.classList.remove("theme-clock-sweep", "theme-portal-open");
-    void document.documentElement.offsetWidth;
-    document.documentElement.classList.add("theme-portal-open");
   }, [isLightMode]);
 
   useEffect(() => {
@@ -632,7 +629,7 @@ function App() {
               className="animated-theme-toggler"
               theme={isLightMode ? "light" : "dark"}
               variant="circle"
-              duration={500}
+              duration={350}
               onThemeChange={(nextTheme) => setIsLightMode(nextTheme === "light")}
             />
             <button
