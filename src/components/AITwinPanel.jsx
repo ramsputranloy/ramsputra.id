@@ -1,5 +1,5 @@
 import { useState } from "react";
-import CeramicRobot from "./CeramicRobot";
+import { GlowCloud } from "./GlowCloud";
 import "./AITwinPanel.css";
 
 const CHAT_ENDPOINT = import.meta.env.DEV
@@ -49,7 +49,7 @@ export default function AITwinPanel() {
       <div className="ai-twin-shell">
         <div className="ai-twin-robot">
           <div className="ai-twin-kicker">AI TWIN / RAMSSS</div>
-          <CeramicRobot />
+          <GlowCloud background={false} color="orange" followPointer label="AI Twin glow cloud" />
           <div className="ai-twin-speech" aria-live="polite">
             {busy ? "ramsss is thinking..." : latestReply}
           </div>

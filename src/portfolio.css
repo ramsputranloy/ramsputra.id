@@ -558,6 +558,37 @@ h4,
 .animated-theme-toggler:hover { background:transparent !important; }
 html[data-theme-mode="dark"] .animated-theme-toggler,
 html[data-theme-mode="light"] .animated-theme-toggler { color:#fff; filter:none; }
+
+/* Cloud robots: remove the leaking white outline while keeping the animated body. */
+.ui-fc:not([data-bg]) .ui-fc__halo,
+.ui-fc:not([data-bg]) .ui-fc__edge,
+.ui-glw:not([data-bg]) .ui-glw__halo,
+.ui-glw:not([data-bg]) .ui-glw__edge {
+  opacity: 0 !important;
+  fill: transparent !important;
+}
+.ui-fc:not([data-bg]) svg,
+.ui-glw:not([data-bg]) svg { overflow: hidden !important; }
+.ui-fc, .ui-glw, .ai-twin-robot { background: transparent !important; }
+html[data-theme-mode="light"] .hero-visual-col .ui-fc {
+  filter: invert(1) hue-rotate(180deg) !important;
+}
+.ui-fc:not([data-bg]) .ui-fc__shadow,
+.ui-glw:not([data-bg]) .ui-glw__shadow { display: none !important; }
+.ui-fc:not([data-bg]),
+.ui-glw:not([data-bg]) {
+  --ui-fc-halo: transparent !important;
+  --ui-fc-edge: transparent !important;
+  --ui-glw-halo: transparent !important;
+  --ui-glw-edge: transparent !important;
+}
+.ai-twin-robot .ui-glw {
+  position: relative;
+  left: 50%;
+  width: 300% !important;
+  height: 300% !important;
+  transform: translate(-50%, -30%) !important;
+}
 /* Light mode: invert the monochrome interface while keeping media assets natural. */
 html[data-theme-mode="light"] body { filter: invert(1) hue-rotate(180deg); background:#f4f4f4; }
 html[data-theme-mode="light"] .bg-atmosphere {
