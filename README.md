@@ -1,102 +1,82 @@
-# Rama Putra — Interactive 3D Portfolio
+# Rama Putra — Interactive Digital Experience
 
-Portfolio personal interaktif milik Rama Putra yang menggabungkan profil, karya, pengalaman, teknologi, ruang 3D, dan AI Twin.
+An interactive personal website presenting Rama Putra’s work, technical interests, creative background, 3D experiments, and AI Twin experience.
 
-## Fitur
+## Highlights
 
-- Hero interaktif berbasis Three.js/WebGL.
-- Profil, proyek, pengalaman kerja, pendidikan, dan kontak.
-- Halaman AI Twin di `/ai-twin` dengan robot 3D dan chat.
-- Terminal `ramsss@ai`; pertanyaan portfolio dijawab lokal dan pertanyaan umum diteruskan ke Gemini melalui backend.
-- Interactive 3D Bedroom yang dapat dieksplorasi.
-- Tools & Technologies dengan kartu contoh kode, copy, dan See more.
-- Autograph video, weather panel, tilt card, modal, speech bubble, efek suara, dan responsive layout.
+- Interactive Three.js/WebGL hero section.
+- Profile, projects, work experience, education, and contact details.
+- AI Twin page at `/ai-twin` with a 3D robot and chat interface.
+- Interactive terminal and AI-assisted responses.
+- Interactive 3D Bedroom environment.
+- Tools & Technologies with code examples and copy actions.
+- Autograph video, weather panel, tilt cards, modals, speech bubbles, sound effects, and responsive layouts.
 
-## Teknologi
+## Technology Stack
 
-HTML5 · CSS3 · JavaScript · React 19 · Vite · Three.js · WebGL · Framer Motion · Express.js · Google Gemini API · Git · GitHub · Vercel
+HTML5 · CSS3 · JavaScript · TypeScript · React 19 · Vite · Three.js · WebGL · Framer Motion · Google Gemini API · Git · GitHub · Vercel
 
-## Struktur proyek
+## Project Structure
 
 ```text
 Website utama/
 ├── src/
-│   ├── components/          Komponen React, UI, robot, terminal, dan 3D
-│   ├── data/                Data portfolio dan contoh kode teknologi
-│   ├── App.jsx              Layout utama portfolio
-│   ├── AITwinPage.jsx       Halaman AI Twin
+│   ├── components/          React, UI, robot, terminal, and 3D components
+│   ├── data/                Website content and code examples
+│   ├── App.jsx              Main application layout
+│   ├── AITwinPage.jsx       AI Twin page
 │   ├── main.jsx             Entry point React
-│   └── portfolio.css        Styling utama dan responsive layout
-├── assets/                  Gambar, ikon, font, dan video autograph
-├── public/                  File statis
-├── backend/                 Backend Express lokal (repo terpisah)
-├── vercel.json              Rewrite SPA untuk route `/ai-twin`
-└── package.json             Dependency dan script frontend
+│   └── portfolio.css        Main styles and responsive layout
+├── assets/                  Images, icons, fonts, and autograph video
+├── public/                  Static files
+├── vercel.json              SPA rewrite for `/ai-twin`
+└── package.json             Frontend dependencies and scripts
 ```
 
-## Menjalankan frontend
+## Run Locally
 
-Persyaratan: Node.js 18+ dan npm.
+Requirements: Node.js 18+ and npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Build production:
+Production build:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## Menjalankan backend AI lokal
-
-```bash
-cd backend
-npm install
-npm start
-```
-
-Buat `backend/.env`:
-
-```env
-GEMINI_API_KEY=isi_api_key_gemini_anda
-PORT=3000
-```
-
-Jangan commit `.env` atau `node_modules`; pastikan keduanya ada di `.gitignore`.
-
 ## Deployment
 
-Frontend dan backend dideploy sebagai project/repository terpisah di Vercel.
-
-Frontend:
+Deploy the frontend on Vercel with:
 
 ```text
 Build command: npm run build
 Output directory: dist
 ```
 
-Untuk backend, tambahkan `GEMINI_API_KEY` di Vercel → Project Settings → Environment Variables. Jangan menaruh API key di source code atau frontend.
+Configure private environment variables through the hosting provider’s project settings. Never expose API keys in client-side source code.
 
-## Git workflow
+## Git Workflow
 
 ```bash
 git add .
-git commit -m "Update portfolio website"
+git commit -m "Update interactive experience"
 git push origin main
 ```
 
-## File penting untuk kustomisasi
+## Customization
 
-- `src/data/portfolioData.js` — profil, proyek, pengalaman, dan teknologi.
-- `src/data/techCodeExamples.js` — contoh kode kartu teknologi.
-- `src/portfolio.css` — layout, warna, animasi, dan responsive rules.
-- `src/components/CeramicRobot.jsx` — model dan interaksi robot.
-- `src/AITwinPage.jsx` dan `src/components/AITwinPanel.*` — halaman AI Twin.
-- `src/components/WeatherAndTerminal.jsx` — terminal dan integrasi chat.
+- `src/data/portfolioData.js` — profile, projects, experience, and technologies.
+- `src/data/techCodeExamples.js` — code examples for the technology viewer.
+- `src/portfolio.css` — layout, colors, animations, and responsive rules.
+- `src/components/CeramicRobot.jsx` — robot model and interactions.
+- `src/AITwinPage.jsx` and `src/components/AITwinPanel.*` — AI Twin page components.
+- `src/components/WeatherAndTerminal.jsx` — terminal and chat interface.
 
-## Catatan
+## Notes
 
-Website menggunakan WebGL, animasi, gambar besar, dan video autograph. Gunakan aset terkompresi dan uji pada perangkat mobile sebelum deployment. Pastikan semua aset pihak ketiga digunakan sesuai lisensinya.
+This website uses WebGL, animations, large images, and video assets. Compress media, test mobile layouts, and review third-party licenses before publishing.
