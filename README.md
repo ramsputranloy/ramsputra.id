@@ -2,7 +2,7 @@
 
 <div align="center">
 
-  <img src="./assets/wajah.jpeg" alt="Rama Putra" width="180" style="border-radius: 24px;" />
+  <img src="./assets/ui-web.png" alt="Website interface preview in Light and Dark themes" width="720" style="border-radius: 24px;" />
 
   <h3>Creative technology, visual design, and interactive web experiences.</h3>
 
