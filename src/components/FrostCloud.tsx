@@ -17,6 +17,8 @@ export type FrostCloudProps = {
   color?: "blue" | "orange";
   /** The eyes follow the pointer while it's over the illustration */
   followPointer?: boolean;
+  /** Disable click bounce and sound while keeping pointer-follow enabled */
+  clickable?: boolean;
   className?: string;
   /** Accessible description of the illustration */
   label?: string;
@@ -58,6 +60,7 @@ export function FrostCloud({
   background = false,
   color = "blue",
   followPointer = true,
+  clickable = true,
   className,
   label = "A frosted white cloud with eyes that floats, looks around and blinks",
 }: FrostCloudProps) {
@@ -89,6 +92,7 @@ export function FrostCloud({
     let winkAt = -1;
     let frame = 0;
     let last = 0;
+    let lastDraw = 0;
     let time = 0;
 
     const blinkScale = (since: number, length = 0.16) => (since < 0 || since > length ? 1 : 1 - 0.9 * Math.sin((since / length) * Math.PI));
@@ -118,6 +122,11 @@ export function FrostCloud({
       const dt = Math.min(0.05, (now - (last || now)) / 1000);
       last = now;
       time += dt;
+      if (!still && now - lastDraw < 50) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      lastDraw = now;
 
       if (!pointer && time > nextGlance) {
         const g = GLANCES[Math.floor(Math.random() * GLANCES.length)];
@@ -203,7 +212,7 @@ export function FrostCloud({
     };
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerleave", onLeave);
-    el.addEventListener("pointerdown", onDown);
+    if (clickable) el.addEventListener("pointerdown", onDown);
     draw();
 
     return () => {
@@ -211,9 +220,9 @@ export function FrostCloud({
       io.disconnect();
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
-      el.removeEventListener("pointerdown", onDown);
+      if (clickable) el.removeEventListener("pointerdown", onDown);
     };
-  }, [followPointer]);
+  }, [followPointer, clickable]);
 
   const puffs = PUFFS.map((p, i) => <circle key={i} {...p} />);
   const eye = (x: number, ref: typeof leftEye, side: string) => {
@@ -391,5 +400,8 @@ const css = /* css */ `
 .ui-fc:not([data-bg]) .ui-fc__edge,
 .ui-fc:not([data-bg]) .ui-fc__shadow { display: none; }
 .ui-fc:not([data-bg]) svg { overflow: hidden; }
+.ui-fc:not([data-bg]) .ui-fc__tint { filter: none; opacity: .28; }
+.ui-fc:not([data-bg]) .ui-fc__eye-drop,
+.ui-fc:not([data-bg]) .ui-fc__eye-shade { display: none; }
 .ui-fc { background: none !important; }
 `;

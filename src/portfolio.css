@@ -570,6 +570,7 @@ html[data-theme-mode="light"] .animated-theme-toggler { color:#fff; filter:none;
 .ui-fc:not([data-bg]) svg,
 .ui-glw:not([data-bg]) svg { overflow: hidden !important; }
 .ui-fc, .ui-glw, .ai-twin-robot { background: transparent !important; }
+.hero-visual-col .ui-fc { contain: layout paint; }
 html[data-theme-mode="light"] .hero-visual-col .ui-fc {
   filter: invert(1) hue-rotate(180deg) !important;
 }

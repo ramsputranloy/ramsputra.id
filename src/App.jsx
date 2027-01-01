@@ -3,6 +3,7 @@ import { MotionConfig, motion, AnimatePresence, useScroll, useSpring } from "fra
 import AutographCanvas from "./components/AutographCanvas";
 import CeramicRobot from "./components/CeramicRobot";
 import { FrostCloud } from "./components/FrostCloud";
+import { GlowCloud } from "./components/GlowCloud";
 import InteractiveRoom3D from "./components/InteractiveRoom3D";
 import TechLabModal from "./components/CodeTechModal";
 import TiltCard from "./components/TiltCard";
@@ -716,7 +717,7 @@ function App() {
               <div className="playful-doodle doodle-ring" aria-hidden="true" />
               <div className="playful-doodle doodle-spark" aria-hidden="true">+</div>
               <span className="playful-note" aria-hidden="true">interactive robot</span>
-              <FrostCloud background={false} color="blue" followPointer label="Interactive frosted cloud" />
+              <FrostCloud background={false} color="blue" followPointer clickable={false} label="Interactive frosted cloud" />
             </div>
           </div>
 
